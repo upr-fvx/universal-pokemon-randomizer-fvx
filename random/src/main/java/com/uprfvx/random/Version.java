@@ -32,7 +32,7 @@ public class Version {
     // TODO: come up with some more clever way to deal with versions; this one still falls flat with the
     //  forking-and-then-merging that is bound to happen with an open-source project like this.
 
-    // id should increment by 1 for new version (note the current system has an upper limit of 999)
+    // id should increment by 1 for new version
 
     // If creating a new fork, should "jump" the version number by some number of hundreds.
     // (This is not ideal, but it's better than sharing increments)

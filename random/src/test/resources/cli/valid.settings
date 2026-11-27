@@ -1,0 +1,5 @@
+[Settings]
+VersionID=429
+ROMName=Pokemon Crystal (U)
+Setting<RANDOMIZE_TRAINER_POKEMON>=true
+[Settings_end]

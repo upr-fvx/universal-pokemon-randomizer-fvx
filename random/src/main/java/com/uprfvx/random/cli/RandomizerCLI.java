@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 /**
  * A class with functions for randomizing from the command line.<br>
@@ -90,11 +91,12 @@ public class RandomizerCLI implements RandomizerUI {
             rc.randomize(romHandler, filename, saveAsDirectory, false, settings, seed, mode,
                     batchCount, batchCountNameOffset, saveLog, "log",
                     racePreset, racePresetLogExists);
+            // TODO: the successful exits need to be explored, does not seem like everything that should returns false
             // this is the only successful exit, everything else will return false at the end of the function
             return true;
 
         } catch (Exception e) {
-            printError(Arrays.toString(e.getStackTrace()));
+            printError(toStackTraceBlock(e));
         }
         return false;
     }
@@ -148,11 +150,11 @@ public class RandomizerCLI implements RandomizerUI {
     @Override
     public void displayRandomizationFailure(Exception e, long seed, String fileName) {
         if (e instanceof RandomizationException) {
-            printError("Randomization failed.\n" + Arrays.toString(e.getStackTrace()));
+            printError("Randomization failed.\n" + toStackTraceBlock(e));
         } else if (e instanceof CannotWriteToLocationException) {
             printError("Could not write randomized file to " + fileName + ".");
         } else {
-            printError("Randomization failed; likely an IO issue.\n" + Arrays.toString(e.getStackTrace()));
+            printError("Randomization failed; likely an IO issue.\n" + toStackTraceBlock(e));
         }
     }
 
@@ -169,7 +171,7 @@ public class RandomizerCLI implements RandomizerUI {
 
     @Override
     public void displayLoggingFailure(Exception logE, long seed) {
-        printWarning("Logging partially failed.\n" + Arrays.toString(logE.getStackTrace()));
+        printWarning("Logging partially failed.\n" + toStackTraceBlock(logE));
     }
 
     @Override
@@ -384,13 +386,13 @@ public class RandomizerCLI implements RandomizerUI {
             try {
                 settingsText = Files.readString(Path.of(settingsFilePath), StandardCharsets.UTF_8);
             } catch (IOException e) {
-                return usageError("Could not read settings file.\n" + Arrays.toString(e.getStackTrace()));
+                return usageError("Could not read settings file.\n" + toStackTraceBlock(e));
             }
             settings = new SettingsManager();
             SettingsManager.FromIniResults results = settings.populateFromIni(settingsText);
             if (!results.success()) {
                 return usageError("Invalid settings file.\n"
-                        + Arrays.toString(results.exception().getStackTrace()));
+                        + toStackTraceBlock(results.exception()));
             }
 
             if (createRace && batchMode) {
@@ -429,6 +431,13 @@ public class RandomizerCLI implements RandomizerUI {
             return usageError("Randomization failed");
         }
         return 0;
+    }
+
+    private static String toStackTraceBlock(Exception e) {
+        return e.getMessage() + "\n" +
+                Arrays.stream(e.getStackTrace())
+                        .map(ste -> "\t" + ste + "\n")
+                        .collect(Collectors.joining(""));
     }
 
     private static int usageError(String text) {

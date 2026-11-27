@@ -1,0 +1,8 @@
+[ Universal Pokémon Randomizer FVX - Randomized Game Preset ]
+Random seed: 13529708733752
+[Settings]
+VersionID=429
+ROMName=Pokemon Crystal (U)
+Setting<RANDOMIZE_TRAINER_POKEMON>=true
+[Settings_end]
+

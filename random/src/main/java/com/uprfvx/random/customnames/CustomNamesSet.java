@@ -22,7 +22,7 @@ package com.uprfvx.random.customnames;
 /*--  along with this program. If not, see <http://www.gnu.org/licenses/>.  --*/
 /*----------------------------------------------------------------------------*/
 
-import java.io.IOException;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -59,8 +59,15 @@ public record CustomNamesSet(List<String> trainerNames, List<String> trainerClas
     }
 
     private static List<String> readLines(String path) throws IOException {
-        return Files.readAllLines(Path.of(path), StandardCharsets.UTF_8).stream()
-                .map(String::trim).map(String::strip).toList();
+        try (InputStream is = CustomNamesSet.class.getClassLoader().getResourceAsStream(path)) {
+            BufferedReader br;
+            if (is != null) {
+                br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+            } else {
+                br = new BufferedReader(new FileReader(path, StandardCharsets.UTF_8));
+            }
+            return br.readAllLines().stream().map(String::trim).toList();
+        }
     }
 
     public static void writeNamesToFile(CustomNamesSet customNamesSet) throws IOException {

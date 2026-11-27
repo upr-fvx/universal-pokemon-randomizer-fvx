@@ -15,6 +15,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -90,9 +91,9 @@ public class MoveNameRandomizer extends Randomizer {
             InputStream is = MoveNameRandomizer.class.getClassLoader()
                     .getResourceAsStream(filename);
             if (is != null) {
-                br = new BufferedReader(new InputStreamReader(is));
+                br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
             } else {
-                br = new BufferedReader(new FileReader(filename));
+                br = new BufferedReader(new FileReader(filename, StandardCharsets.UTF_8));
             }
 
             String line;

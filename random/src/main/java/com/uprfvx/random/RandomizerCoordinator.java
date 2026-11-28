@@ -137,6 +137,7 @@ public class RandomizerCoordinator {
      *                            Only relevant if {@code racePreset}==true.
      * @throws IllegalArgumentException if settings has not been associated with romHandler.
      * @throws IllegalArgumentException if mode == RandomizeMode.BATCH && batchCount <= 0.
+     * @throws IllegalArgumentException if mode == RandomizeMode.LOAD_PRESET && seed == null.
      */
     public void randomize(RomHandler romHandler, String baseFileName, boolean saveAsDirectory, boolean unloadGameOnSuccess,
                           SettingsManager settings, Long seed,
@@ -150,8 +151,8 @@ public class RandomizerCoordinator {
         if (mode == RandomizeMode.BATCH && batchCount <= 0) {
             throw new IllegalArgumentException("batchCount must be at least 1");
         }
-        if (seed == null && mode != RandomizeMode.LOAD_PRESET) {
-            System.out.println("seed == null, mode != LOAD_PRESET. This is bad unless you're in a test case.");
+        if (mode == RandomizeMode.LOAD_PRESET && seed == null) {
+            System.out.println("seed must be non-null");
         }
 
         // TODO: account for CPG

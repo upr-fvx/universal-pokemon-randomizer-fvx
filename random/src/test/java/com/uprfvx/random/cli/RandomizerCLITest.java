@@ -1,10 +1,12 @@
 package com.uprfvx.random.cli;
 
 import com.uprfvx.romio.RootPath;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 
@@ -13,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RandomizerCLITest {
 
     static final String SOURCE_PATH = System.getProperty("romsPath") + "/Gold (U).gbc";
-    static final String OUT_PATH = "build/test-results/cli_test_out.gbc";
+    static final String OUT_DIR_PATH = "build/test-results/cli";
+    static final String OUT_PATH = OUT_DIR_PATH + "/out.gbc";
+    static final String OUT_PRESET_PATH = OUT_DIR_PATH + "/out.gbc.preset";
     static final String RESOURCE_DIR_PATH = "src/test/resources/cli";
     static final String SETTINGS_PATH = RESOURCE_DIR_PATH + "/valid.settings";
     static final String SETTINGS_PATH_INVALID = RESOURCE_DIR_PATH + "/invalid.settings";
@@ -23,31 +27,15 @@ public class RandomizerCLITest {
     static final String PRESET_PATH_OLD_VERSION = RESOURCE_DIR_PATH + "/old_version.preset";
     static final String PRESET_PATH_NEWER_VERSION = RESOURCE_DIR_PATH + "/newer_version.preset";
 
-    // TODO: all of the below needs to be covered
-    // - better settings string
-    // - a settings file
-    // - a preset file
+    // TODO: the version stuff
 
-    // - error reading settings file
-    // - error reading settings file with invalid settings
-    // - using same settings generates different files
-
-    // - error reading missing preset file
-    // - error reading preset file with invalid settings
-    // - error reading preset file with no seed
-    // - error using too old preset file
-    // - error using too new preset file (just set the version to something real high; 9999)
-    // - valid preset file randomizes successfully
-
-    // - race mode generates a preset
-    // - using preset generates identical file
-
-    // - batch mode generates that number of roms
-    // - batch mode start offsets the names of the roms
-
-    // - error using race mode with preset file
-    // - error using batch mode with preset file
-    // - error using race mode with batch mode
+    @BeforeAll
+    public static void setupOutPath() throws IOException {
+        if (!Files.exists(Path.of(OUT_DIR_PATH))) {
+            Files.createDirectory(Path.of(OUT_DIR_PATH));
+            System.out.println("foobar");
+        }
+    }
 
     @Test
     public void invoke_noSourcePathGiven_fails() {
@@ -84,7 +72,7 @@ public class RandomizerCLITest {
     }
 
     @Test
-    public void invoke_noSettingsGiven_fails() {
+    public void invoke_noSettingsOrPresetFileGiven_fails() {
         assertEquals(1, new RandomizerCLI().invoke(new String[]{
                 "-i", SOURCE_PATH,
                 "-o", OUT_PATH,
@@ -92,11 +80,11 @@ public class RandomizerCLITest {
     }
 
     @Test
-    public void invoke_cannotOpenSettingsPath_fails() {
+    public void invoke_nonExistentSettingsFile_fails() {
         assertEquals(1, new RandomizerCLI().invoke(new String[]{
                 "-i", SOURCE_PATH,
                 "-o", OUT_PATH,
-                "-s", RootPath.path + "/NON_EXISTENT/cli_clean.rnqs"
+                "-s", RootPath.path + "/NON_EXISTENT.settings"
         }));
     }
 
@@ -110,26 +98,7 @@ public class RandomizerCLITest {
     }
 
     @Test
-    public void invoke_seedIsNotLong_fails() {
-        assertEquals(1, new RandomizerCLI().invoke(new String[]{
-                "-i", SOURCE_PATH,
-                "-o", OUT_PATH,
-                "-s", SETTINGS_PATH,
-        }));
-    }
-
-    @Test
-    public void invoke_invalidCPGType_fails() {
-        assertEquals(1, new RandomizerCLI().invoke(new String[]{
-                "-i", SOURCE_PATH,
-                "-o", OUT_PATH,
-                "-s", SETTINGS_PATH,
-                "-c", "Kris", "NOT-A-CPG-TYPE"
-        }));
-    }
-
-    @Test
-    public void invoke_withSettingsPath_succeeds() {
+    public void invoke_withSettingsFile_succeeds() {
         assertEquals(0, new RandomizerCLI().invoke(new String[]{
                 "-i", SOURCE_PATH,
                 "-o", OUT_PATH,
@@ -155,6 +124,60 @@ public class RandomizerCLITest {
     }
 
     @Test
+    public void invoke_nonExistentPresetFile_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", RootPath.path + "/NON_EXISTENT.preset"
+        }));
+    }
+
+    @Test
+    public void invoke_invalidSettingsPresetFile_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", PRESET_PATH_INVALID_SETTINGS
+        }));
+    }
+
+    @Test
+    public void invoke_noSeedPresetFile_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", PRESET_PATH_NO_SEED
+        }));
+    }
+
+    @Test
+    public void invoke_oldVersionPresetFile_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", PRESET_PATH_OLD_VERSION
+        }));
+    }
+
+    @Test
+    public void invoke_newerVersionPresetFile_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", PRESET_PATH_NEWER_VERSION
+        }));
+    }
+
+    @Test
+    public void invoke_withPresetFile_succeeds() {
+        assertEquals(0, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", PRESET_PATH
+        }));
+    }
+
+    @Test
     public void invoke_twiceWithPresetFile_givesIdenticalFiles() throws IOException {
         new RandomizerCLI().invoke(new String[]{
                 "-i", SOURCE_PATH,
@@ -169,6 +192,91 @@ public class RandomizerCLITest {
         });
         byte[] b = Files.readAllBytes(Paths.get(OUT_PATH));
         assertArrayEquals(a, b);
+    }
+
+    @Test
+    public void invoke_withRaceMode_succeeds() {
+        assertEquals(0, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-s", SETTINGS_PATH,
+                "-r"
+        }));
+    }
+
+    @Test
+    public void invoke_withRaceMode_createsPresetFile() throws IOException {
+        assertTrue(Files.deleteIfExists(Path.of(OUT_PRESET_PATH)));
+        new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-s", SETTINGS_PATH,
+                "-r"
+        });
+        assertTrue(Files.exists(Path.of(OUT_PRESET_PATH)));
+    }
+
+    @Test
+    public void invoke_withRaceModeThenLoadPreset_givesIdenticalFiles() throws IOException {
+        assertTrue(Files.deleteIfExists(Path.of(OUT_PRESET_PATH)));
+        new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-s", SETTINGS_PATH,
+                "-r"
+        });
+        byte[] a = Files.readAllBytes(Paths.get(OUT_PATH));
+        new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", OUT_PRESET_PATH,
+        });
+        byte[] b = Files.readAllBytes(Paths.get(OUT_PATH));
+        assertArrayEquals(a, b);
+    }
+
+    // TODO: batch mode generates that number of roms
+    // TODO: batch mode start offsets the names of the roms
+
+    @Test
+    public void invoke_withPresetFileAndRaceMode_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", PRESET_PATH,
+                "-r"
+        }));
+    }
+
+    @Test
+    public void invoke_withPresetFileAndBatchMode_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-p", PRESET_PATH,
+                "-b", "1", "0"
+        }));
+    }
+
+    @Test
+    public void invoke_withRaceModeAndBatchMode_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-s", SETTINGS_PATH,
+                "-r",
+                "-b", "1", "0"
+        }));
+    }
+
+    @Test
+    public void invoke_invalidCPGType_fails() {
+        assertEquals(1, new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-s", SETTINGS_PATH,
+                "-c", "Kris", "NOT-A-CPG-TYPE"
+        }));
     }
 
     @Test

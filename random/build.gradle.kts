@@ -58,10 +58,12 @@ tasks.register<JavaExec>("getVersionName") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "com.uprfvx.random.Version"
 
-    val versionNameStream = ByteArrayOutputStream()
-    standardOutput = versionNameStream
+    val versionOutStream = ByteArrayOutputStream()
+    standardOutput = versionOutStream
     doLast {
-        rootProject.extra["randomizerVersion"] = "v${versionNameStream.toString().trim()}"
+        val versionArgs = versionOutStream.toString().trim().split(" ")
+        rootProject.extra["randomizerVersion"] = "v${versionArgs[0]}"
+        rootProject.extra["randomizerVersionID"] = versionArgs[1].toInt()
     }
 }
 
@@ -261,6 +263,18 @@ tasks.register<Exec>("relaunch") {
 		// Not tested on Mac due to a lack of devices to test on.
 		commandLine("bash", "./launcher.${platform.launcherExtension}")
 	}
+}
+
+tasks.processTestResources {
+    dependsOn("getVersionName")
+    doFirst {
+        val versionID = rootProject.extra["randomizerVersionID"] as Int
+        expand(
+            "latestVersion" to versionID,
+            "oldVersion" to (versionID - 1).toString(),
+            "newerVersion" to (versionID + 1).toString()
+        )
+    }
 }
 
 tasks.named<Test>("test") {

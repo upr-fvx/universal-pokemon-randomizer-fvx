@@ -177,6 +177,6 @@ public class Version {
     // for e.g. naming release folders accordingly.
     // DO NOT REMOVE!
     public static void main() {
-        System.out.println(LATEST.name);
+        System.out.println(LATEST.name + " " + LATEST.id);
     }
 }

@@ -24,7 +24,7 @@ public class RandomizerCLITest {
     static final String OUT_BATCH2_PATH = OUT_DIR_PATH + "/out2.gbc";
     static final String OUT_BATCH3_PATH = OUT_DIR_PATH + "/out3.gbc";
 
-    static final String RESOURCE_DIR_PATH = "src/test/resources/cli";
+    static final String RESOURCE_DIR_PATH = "build/resources/test/cli";
     static final String SETTINGS_PATH = RESOURCE_DIR_PATH + "/valid.settings";
     static final String SETTINGS_PATH_INVALID = RESOURCE_DIR_PATH + "/invalid.settings";
     static final String PRESET_PATH = RESOURCE_DIR_PATH + "/valid.preset";
@@ -32,8 +32,6 @@ public class RandomizerCLITest {
     static final String PRESET_PATH_NO_SEED = RESOURCE_DIR_PATH + "/no_seed.preset";
     static final String PRESET_PATH_OLD_VERSION = RESOURCE_DIR_PATH + "/old_version.preset";
     static final String PRESET_PATH_NEWER_VERSION = RESOURCE_DIR_PATH + "/newer_version.preset";
-
-    // TODO: the version stuff
 
     @BeforeAll
     public static void setupOutPath() throws IOException {

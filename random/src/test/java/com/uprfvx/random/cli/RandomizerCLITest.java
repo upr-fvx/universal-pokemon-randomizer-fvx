@@ -15,9 +15,15 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RandomizerCLITest {
 
     static final String SOURCE_PATH = System.getProperty("romsPath") + "/Gold (U).gbc";
+
     static final String OUT_DIR_PATH = "build/test-results/cli";
     static final String OUT_PATH = OUT_DIR_PATH + "/out.gbc";
     static final String OUT_PRESET_PATH = OUT_DIR_PATH + "/out.gbc.preset";
+    static final String OUT_BATCH0_PATH = OUT_DIR_PATH + "/out0.gbc";
+    static final String OUT_BATCH1_PATH = OUT_DIR_PATH + "/out1.gbc";
+    static final String OUT_BATCH2_PATH = OUT_DIR_PATH + "/out2.gbc";
+    static final String OUT_BATCH3_PATH = OUT_DIR_PATH + "/out3.gbc";
+
     static final String RESOURCE_DIR_PATH = "src/test/resources/cli";
     static final String SETTINGS_PATH = RESOURCE_DIR_PATH + "/valid.settings";
     static final String SETTINGS_PATH_INVALID = RESOURCE_DIR_PATH + "/invalid.settings";
@@ -206,7 +212,7 @@ public class RandomizerCLITest {
 
     @Test
     public void invoke_withRaceMode_createsPresetFile() throws IOException {
-        assertTrue(Files.deleteIfExists(Path.of(OUT_PRESET_PATH)));
+        Files.deleteIfExists(Path.of(OUT_PRESET_PATH));
         new RandomizerCLI().invoke(new String[]{
                 "-i", SOURCE_PATH,
                 "-o", OUT_PATH,
@@ -218,7 +224,7 @@ public class RandomizerCLITest {
 
     @Test
     public void invoke_withRaceModeThenLoadPreset_givesIdenticalFiles() throws IOException {
-        assertTrue(Files.deleteIfExists(Path.of(OUT_PRESET_PATH)));
+        Files.deleteIfExists(Path.of(OUT_PRESET_PATH));
         new RandomizerCLI().invoke(new String[]{
                 "-i", SOURCE_PATH,
                 "-o", OUT_PATH,
@@ -235,8 +241,33 @@ public class RandomizerCLITest {
         assertArrayEquals(a, b);
     }
 
-    // TODO: batch mode generates that number of roms
-    // TODO: batch mode start offsets the names of the roms
+    @Test
+    public void invoke_withBatchMode_givesAsManyOutFiles() throws IOException {
+        Files.deleteIfExists(Path.of(OUT_BATCH0_PATH));
+        Files.deleteIfExists(Path.of(OUT_BATCH1_PATH));
+        new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-s", SETTINGS_PATH,
+                "-b", "2", "0"
+        });
+        assertTrue(Files.exists(Path.of(OUT_BATCH0_PATH)));
+        assertTrue(Files.exists(Path.of(OUT_BATCH1_PATH)));
+    }
+
+    @Test
+    public void invoke_withBatchModeAndNonZeroStart_givesOutFilesWithOffsetNames() throws IOException {
+        Files.deleteIfExists(Path.of(OUT_BATCH2_PATH));
+        Files.deleteIfExists(Path.of(OUT_BATCH3_PATH));
+        new RandomizerCLI().invoke(new String[]{
+                "-i", SOURCE_PATH,
+                "-o", OUT_PATH,
+                "-s", SETTINGS_PATH,
+                "-b", "2", "2"
+        });
+        assertTrue(Files.exists(Path.of(OUT_BATCH2_PATH)));
+        assertTrue(Files.exists(Path.of(OUT_BATCH3_PATH)));
+    }
 
     @Test
     public void invoke_withPresetFileAndRaceMode_fails() {

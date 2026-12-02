@@ -14,7 +14,7 @@ Thanks to
 [Every person who submitted a solved issue] @AxelElric8, @Zander251, @GHTheroux, and @lhvy for reporting Issues,
 [Any person on e.g. Reddit who reported solved bugs or suggested implemented features] for [whatever they did],
 [Every person who made a new CPG] for the CPG sprites, and
-[Community members who helped with some feature] for help with [feature]
+[Community members who helped with some feature] Anathema for writing helpful documentation on Gen 6 field items [feature]
 [Etc.]!
 
 # How to use
@@ -57,6 +57,6 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 - (Gen 7) Fixed some Pokémon like Flabébé always evolving into the base forme. (Issue #291)
 - (GUI) Fixed GUI themes not being applied to all parts of the GUI, and the default theme not being used when first opening the program. (Issue #294)
 - Fixed starter type triangles not being chosen deterministically. (Pull Request #296)
-- (Gen 7) Fixed the list of randomizable field items being flooded with 200+ unused Potions.
+- (Gen 6) Fixed the list of randomizable field items being flooded with 200+ unused Potions.
 - (Gen [N]) Fixed [...]. 
 - (GUI) Fixed [...].

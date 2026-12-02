@@ -3568,8 +3568,9 @@ public class Gen6RomHandler extends Abstract3DSRomHandler {
             GARCArchive scriptGarc = readGARC(romEntry.getFile("Scripts"),true);
             AMX normalItemAMX = new AMX(scriptGarc.getFile(normalItemsFile));
             byte[] data = normalItemAMX.decData;
-            for (int i = normalItemsOffset; i < data.length; i += 12) {
-                int item = IOFunctions.read2ByteInt(data,i);
+            int normalItemCount = Gen6Constants.getFieldItemCount(romEntry.getRomType());
+            for (int i = 0; i < normalItemCount; i++) {
+                int item = IOFunctions.read2ByteInt(data, normalItemsOffset + i * 12);
                 fieldItems.add(item);
             }
 

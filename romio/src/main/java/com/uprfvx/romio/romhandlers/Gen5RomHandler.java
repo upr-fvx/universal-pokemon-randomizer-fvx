@@ -3378,7 +3378,10 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
 
         for (int id : fieldItemsIds) {
             Item item = items.get(id);
-            if (item.isAllowed()) {
+            // the pass orbs are not field items like others, since they are multiplayer-only
+            // (mostly this exclusion fixes them appearing everywhere when shuffling items,
+            //  a more intricate field item system could probably still return them here)
+            if (item.isAllowed() && id != ItemIDs.passOrb) {
                 fieldItems.add(item);
             }
         }
@@ -3395,7 +3398,7 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
 
         for (int i = 0; i < fieldItemsIds.size(); i++) {
             Item current = items.get(fieldItemsIds.get(i));
-            if (current.isAllowed()) {
+            if (current.isAllowed() && current.getId() != ItemIDs.passOrb) {
                 // Replace it
                 fieldItemsIds.set(i, iterItems.next().getId());
             }

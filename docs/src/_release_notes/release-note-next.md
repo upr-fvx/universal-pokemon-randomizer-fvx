@@ -39,6 +39,9 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 ### Static Pokemon
 - (Gen 3) [The description of a changed feature here.]
 
+### Field Items
+- (Gen 5) Removed Pass Orbs from the list of randomizable field items. This means they won't be shuffled in with the rest of the items, and players who do use Entralink will always find Pass Orbs in their Vanilla spots. 
+
 ### Misc. Tweaks
 - (Gen 4+5) [The description of a misc. tweak addition or change here.]
 

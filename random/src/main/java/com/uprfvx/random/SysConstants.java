@@ -38,6 +38,8 @@ public class SysConstants {
 
     public static final String cpgDirectory = "data/custom_player_graphics";
 
+    public static final String CONSOLE_OUTPUT_FILENAME = "console_output.log";
+
     // Arbitrary numbers to make cheating via editing a preset file slightly harder.
     // They are today's date and Wormadam(my favorite mon)'s Pokédex num repeated.
     // (doesn't matter they are non-random, because the code is open source anyway)

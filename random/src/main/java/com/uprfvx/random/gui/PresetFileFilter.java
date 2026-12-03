@@ -26,6 +26,8 @@ package com.uprfvx.random.gui;
 /*--  along with this program. If not, see <http://www.gnu.org/licenses/>.  --*/
 /*----------------------------------------------------------------------------*/
 
+import com.uprfvx.random.SysConstants;
+
 import javax.swing.filechooser.FileFilter;
 import java.io.File;
 import java.util.List;
@@ -45,6 +47,10 @@ public class PresetFileFilter extends FileFilter {
         if (!filename.contains(".")) {
             return false;
         }
+        if (filename.equals(SysConstants.CONSOLE_OUTPUT_FILENAME)) {
+            return false;
+        }
+
         String extension = arg0.getName().substring(
                 arg0.getName().lastIndexOf('.') + 1);
         return List.of("preset", "log").contains(extension.toLowerCase())

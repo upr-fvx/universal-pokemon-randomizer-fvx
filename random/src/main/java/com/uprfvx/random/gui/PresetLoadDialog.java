@@ -149,9 +149,9 @@ public class PresetLoadDialog extends JDialog {
                     case IO_ERROR -> JOptionPane.showMessageDialog(this,
                             bundle.getString("PresetLoadDialog.loadingSeedFileFailed"));
                     case NO_SEED -> JOptionPane.showMessageDialog(this,
-                            bundle.getString("PresetLoadDialog.invalidSeedFile"));
+                            bundle.getString("PresetLoadDialog.noSeedPresetFile"));
                     case INVALID_SETTINGS -> JOptionPane.showMessageDialog(this,
-                            bundle.getString("PresetLoadDialog.invalidSeedFile")); // TODO: string for this
+                            bundle.getString("PresetLoadDialog.invalidPresetFile"));
                     case WRONG_VERSION -> promptForDifferentRandomizerVersion(results.versionID());
                 }
                 invalidPreset();

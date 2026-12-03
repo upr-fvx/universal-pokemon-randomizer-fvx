@@ -24,7 +24,6 @@ package com.uprfvx.random;
 
 import com.uprfvx.random.log.RandomizationLogger;
 import com.uprfvx.random.random.RandomSource;
-import com.uprfvx.random.random.SeedPicker;
 import com.uprfvx.random.randomizers.*;
 import com.uprfvx.random.settings.Settings;
 import com.uprfvx.random.settings.SettingsManager;
@@ -38,10 +37,8 @@ import com.uprfvx.romio.romhandlers.RomHandler;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ResourceBundle;
 
 /**
  * Coordinates the randomization of a game, via a {@link RomHandler}, and various sub-{@link Randomizer}s,
@@ -186,17 +183,6 @@ public class GameRandomizer {
                 speciesMovesetRandomizer, trainerPokeRandomizer, trainerMovesetRandomizer, trainerNameRandomizer,
                 wildEncounterRandomizer, encHeldItemRandomizer, tmtMoveRandomizer, tmhmtCompRandomizer, itemRandomizer,
                 typeEffRandomizer, paletteRandomizer);
-    }
-
-    public Results randomize(final String filename) {
-        long seed = SeedPicker.pickSeed();
-        // long seed = 123456789;    // TESTING
-        return randomize(filename, seed);
-    }
-
-    @Deprecated
-    public Results randomize(final String filename, PrintStream log, long seed) {
-        throw new UnsupportedOperationException(); // TODO: remove
     }
 
     public Results randomize(final String filename, long seed) {

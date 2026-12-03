@@ -279,8 +279,7 @@ tasks.processTestResources {
 
 tasks.named<Test>("test") {
     filter {
-        excludeTestsMatching("*RandomizerTest")
-        excludeTestsMatching("*RandomizersTest")
+        excludeTestsMatching("*Randomizer*Test")
         excludeTestsMatching("*Updater*Test")
         excludeTestsMatching("*Support*Test")
     }

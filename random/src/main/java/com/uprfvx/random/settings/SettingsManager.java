@@ -556,24 +556,21 @@ public class SettingsManager {
         }
     }
 
-    public enum GameMatch { NO_GAME_LOADED, NO_MATCH, MATCH }
-
     /**
      * The results of {@link #populateFromIni(String)}.
      * @param success Whether populating succeeded or not. If false, most of the other attributes are irrelevant.
      * @param exception The exception causing failure.
      * @param versionID The {@link Version} ID of the loaded ini.
-     * @param romName The name of the ROM the loaded ini was created for.
-     * @param romNameMatchesAssociated Whether the ini's ROM name matches the name
-     *                                 of the ROM associated with the SettingsManager.
+     * @param romName The name of the ROM the loaded ini was created for;
+     *                null if not created for any particular game.
      */
-    public record FromIniResults(boolean success, Exception exception, int versionID,
-                                 String romName, GameMatch romNameMatchesAssociated) {
+    public record FromIniResults(boolean success, Exception exception, int versionID, String romName) {
         private static FromIniResults failure(Exception e) {
-            return new FromIniResults(false, e,0, null, null);
+            return new FromIniResults(false, e,0, null);
         }
-        private static FromIniResults success(int versionID, String romName, GameMatch romNameMatchesAssociated) {
-            return new FromIniResults(true, null, versionID, romName, romNameMatchesAssociated);
+        private static FromIniResults success(int versionID, String romName) {
+            return new FromIniResults(true, null, versionID,
+                    romName.equals("NONE") ? null : romName);
         }
     }
 
@@ -597,16 +594,7 @@ public class SettingsManager {
             new SettingsUpdater().update(this, entry.getVersionID());
             batchFinalize();
 
-            GameMatch romNameMatchesAssociated;
-            if (game == null) {
-                romNameMatchesAssociated = GameMatch.NO_GAME_LOADED;
-            } else if (entry.getROMName().equals(game.getROMName())) {
-                romNameMatchesAssociated = GameMatch.MATCH;
-            } else {
-                romNameMatchesAssociated = GameMatch.NO_MATCH;
-            }
-
-            return FromIniResults.success(entry.getVersionID(), entry.getROMName(), romNameMatchesAssociated);
+            return FromIniResults.success(entry.getVersionID(), entry.getROMName());
         } catch (IllegalArgumentException e) {
             return FromIniResults.failure(e);
         }

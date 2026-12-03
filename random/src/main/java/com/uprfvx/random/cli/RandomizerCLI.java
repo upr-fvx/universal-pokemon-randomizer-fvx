@@ -44,7 +44,7 @@ public class RandomizerCLI implements RandomizerUI {
 
     private boolean performDirectRandomization(String sourceRomFilePath, String destinationRomFilePath,
                                                RandomizeMode mode,
-                                               SettingsManager settings, Long seed,
+                                               SettingsManager settings, String romName, Long seed,
                                                boolean racePreset, boolean racePresetLogExists,
                                                int batchCount, int batchCountNameOffset,
                                                String cpgName, PlayerCharacterType cpgType,
@@ -71,8 +71,12 @@ public class RandomizerCLI implements RandomizerUI {
                 printWarning("Saving as directory does not make sense for non-3DS games, ignoring \"-d\" flag...");
             }
 
+            if (!romHandler.getROMName().equals(romName)) {
+                printWarning("The settings/preset file was not created with the loaded game in mind.\n" +
+                        "\tUnsupported settings will be ignored. Settings with unsupported values will " +
+                        "be reset to their default values.");
+            }
             settings.associateGame(romHandler);
-            RandomizerCLI.displaySettingsWarnings(settings, romHandler);
 
             File fh = new File(destinationRomFilePath);
             if (!saveAsDirectory) {
@@ -210,18 +214,6 @@ public class RandomizerCLI implements RandomizerUI {
         }
     }
 
-    private static void displaySettingsWarnings(SettingsManager settings, RomHandler romHandler) {
-        // TODO: what kind of warnings do we want to show, with the new settings framework?
-//        SettingsManager.TweakForROMFeedback feedback = settings.tweakForRom(romHandler);
-//        Settings.StartersMod startersMod = settings.get(Settings.Name.RANDOMIZE_STARTERS);
-//        if (feedback.isChangedStarter() && startersMod == Settings.StartersMod.CUSTOM) {
-//            printWarning(bundle.getString("GUI.saveROM.starterUnavailableDialog.message"));
-//        }
-//        if (settings.isUpdatedFromOldVersion()) {
-//            printWarning(bundle.getString("GUI.loadSettings.settingsFileOlderDialog.message"));
-//        }
-    }
-
     private static CustomPlayerGraphics prepareCPG(RomHandler romHandler, String name, PlayerCharacterType type) {
         if (name == null) {
             return null;
@@ -253,6 +245,7 @@ public class RandomizerCLI implements RandomizerUI {
 
         RandomizeMode mode;
         SettingsManager settings;
+        String romName;
         Long seed = null;
         boolean racePreset = false;
         boolean racePresetLogExists = false;
@@ -362,6 +355,7 @@ public class RandomizerCLI implements RandomizerUI {
                 racePreset = results.raceMode();
                 racePresetLogExists = results.raceModeLogExists();
                 settings = results.settings();
+                romName = results.romName();
             } else {
                 switch (results.exception().getType()) {
                     case IO_ERROR -> usageError("Could not read preset file.");
@@ -395,6 +389,8 @@ public class RandomizerCLI implements RandomizerUI {
                         + toStackTraceBlock(results.exception()));
             }
 
+            romName = results.romName();
+
             if (createRace && batchMode) {
                 return usageError("Cannot use Race Mode alongside Batch Mode.");
             }
@@ -419,7 +415,7 @@ public class RandomizerCLI implements RandomizerUI {
                 sourceRomFilePath,
                 outputRomFilePath,
                 mode,
-                settings, seed,
+                settings, romName, seed,
                 racePreset, racePresetLogExists,
                 batchCount, batchCountNameOffset,
                 cpgName, cpgType,

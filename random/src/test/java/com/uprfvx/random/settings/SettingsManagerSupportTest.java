@@ -1,6 +1,5 @@
 package com.uprfvx.random.settings;
 
-import com.uprfvx.random.Version;
 import com.uprfvx.random.settings.Settings.Name;
 import com.uprfvx.romio.romhandlers.RomHandlerTest;
 import org.junit.jupiter.api.Test;
@@ -154,78 +153,4 @@ public class SettingsManagerSupportTest extends RomHandlerTest {
     }
 
     //TODO: listener tests
-
-    @Test
-    public void populateFromIni_NoGameLoaded_NoGameInIni_GameMatchIsNoGameLoaded() {
-        SettingsManager manager = new SettingsManager();
-        SettingsManager.FromIniResults results = manager.populateFromIni(String.format("""
-                        [Settings]
-                        VersionID=%d
-                        ROMName=NONE
-                        Setting<UPDATE_MOVES>=true
-                        [Settings_end]
-                        """, Version.LATEST.id));
-        assertEquals(SettingsManager.GameMatch.NO_GAME_LOADED, results.romNameMatchesAssociated());
-    }
-
-    @Test
-    public void populateFromIni_NoGameLoaded_GameInIni_GameMatchIsNoGameLoaded() {
-        SettingsManager manager = new SettingsManager();
-        SettingsManager.FromIniResults results = manager.populateFromIni(String.format("""
-                        [Settings]
-                        VersionID=%d
-                        ROMName=Red (U)
-                        Setting<UPDATE_MOVES>=true
-                        [Settings_end]
-                        """, Version.LATEST.id));
-        assertEquals(SettingsManager.GameMatch.NO_GAME_LOADED, results.romNameMatchesAssociated());
-    }
-
-    @Test
-    public void populateFromIni_GameLoaded_NoGameInIni_GameMatchIsNoMatch() {
-        SettingsManager manager = new SettingsManager();
-        loadROM("Red (U)");
-        manager.associateGame(romHandler);
-
-        SettingsManager.FromIniResults results = manager.populateFromIni(String.format("""
-                        [Settings]
-                        VersionID=%d
-                        ROMName=NONE
-                        Setting<UPDATE_MOVES>=true
-                        [Settings_end]
-                        """, Version.LATEST.id));
-        assertEquals(SettingsManager.GameMatch.NO_MATCH, results.romNameMatchesAssociated());
-    }
-
-    @Test
-    public void populateFromIni_GameLoaded_OtherGameInIni_GameMatchIsNoMatch() {
-        SettingsManager manager = new SettingsManager();
-        loadROM("Red (U)");
-        manager.associateGame(romHandler);
-
-        SettingsManager.FromIniResults results = manager.populateFromIni(String.format("""
-                        [Settings]
-                        VersionID=%d
-                        ROMName=Yellow (U)
-                        Setting<UPDATE_MOVES>=true
-                        [Settings_end]
-                        """, Version.LATEST.id));
-        assertEquals(SettingsManager.GameMatch.NO_MATCH, results.romNameMatchesAssociated());
-    }
-
-    @Test
-    public void populateFromIni_GameLoaded_SameGameInIni_GameMatchIsNoMatch() {
-        SettingsManager manager = new SettingsManager();
-        loadROM("Red (U)");
-        manager.associateGame(romHandler);
-
-        SettingsManager.FromIniResults results = manager.populateFromIni(String.format("""
-                        [Settings]
-                        VersionID=%d
-                        ROMName=Red (U)
-                        Setting<UPDATE_MOVES>=true
-                        [Settings_end]
-                        """, Version.LATEST.id));
-        assertEquals(SettingsManager.GameMatch.NO_MATCH, results.romNameMatchesAssociated());
-    }
 }

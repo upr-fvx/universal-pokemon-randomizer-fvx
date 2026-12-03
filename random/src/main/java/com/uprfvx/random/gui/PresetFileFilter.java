@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.uprfvx.random.gui;
 
 /*----------------------------------------------------------------------------*/
@@ -39,22 +35,16 @@ import java.util.List;
 public class PresetFileFilter extends FileFilter {
 
     @Override
-    public boolean accept(File arg0) {
-        if (arg0.isDirectory()) {
+    public boolean accept(File f) {
+        if (f.isDirectory()) {
             return true; // needed to allow directory navigation
         }
-        String filename = arg0.getName();
-        if (!filename.contains(".")) {
-            return false;
-        }
+        String filename = f.getName();
         if (filename.equals(SysConstants.CONSOLE_OUTPUT_FILENAME)) {
             return false;
         }
-
-        String extension = arg0.getName().substring(
-                arg0.getName().lastIndexOf('.') + 1);
-        return List.of("preset", "log").contains(extension.toLowerCase())
-                || (filename.startsWith("error_") && extension.equalsIgnoreCase("txt"));
+        return filename.endsWith(".preset") || filename.endsWith(".log")
+                || (filename.startsWith("error_") && filename.endsWith(".txt"));
     }
 
     @Override

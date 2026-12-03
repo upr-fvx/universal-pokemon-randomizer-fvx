@@ -1,14 +1,6 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.uprfvx.random.gui;
 
 /*----------------------------------------------------------------------------*/
-/*--  PresetFileFilter.java - a file filter for the "randomization presets" --*/
-/*--                          which allow the same random ROM to be produced--*/
-/*--                          on demand.                                    --*/
-/*--                                                                        --*/
 /*--  Part of "Universal Pokemon Randomizer ZX" by the UPR-ZX team          --*/
 /*--  Originally part of "Universal Pokemon Randomizer" by Dabomstew        --*/
 /*--  Pokemon and any associated names and the like are                     --*/
@@ -36,25 +28,22 @@ import javax.swing.filechooser.FileFilter;
 import java.io.File;
 import java.util.List;
 
+/**
+ * A file filter for all that can be read as a settings file.
+ */
 public class SettingsFileFilter extends FileFilter {
 
     @Override
-    public boolean accept(File arg0) {
-        if (arg0.isDirectory()) {
+    public boolean accept(File f) {
+        if (f.isDirectory()) {
             return true; // needed to allow directory navigation
         }
-        String filename = arg0.getName();
-        if (!filename.contains(".")) {
-            return false;
-        }
+        String filename = f.getName();
         if (filename.equals(SysConstants.CONSOLE_OUTPUT_FILENAME)) {
             return false;
         }
-
-        String extension = arg0.getName().substring(
-                arg0.getName().lastIndexOf('.') + 1);
-        return List.of("settings", "preset", "log").contains(extension.toLowerCase())
-                || (filename.startsWith("error_") && extension.equalsIgnoreCase("txt"));
+        return filename.endsWith(".settings") || filename.endsWith(".preset") || filename.endsWith(".log")
+                || (filename.startsWith("error_") && filename.endsWith(".txt"));
     }
 
     @Override

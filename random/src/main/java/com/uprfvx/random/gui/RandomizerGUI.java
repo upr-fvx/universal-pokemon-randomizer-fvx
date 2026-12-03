@@ -43,8 +43,10 @@ import com.uprfvx.romio.graphics.packs.CustomPlayerGraphics;
 import com.uprfvx.romio.romhandlers.*;
 import com.uprfvx.romio.romio.ROMFilter;
 import com.uprfvx.romio.romio.RomOpener;
+import filefunctions.FileNameFunctions;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileFilter;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
@@ -748,7 +750,7 @@ public class RandomizerGUI implements RandomizerUI {
         premadeSeedButton.addActionListener(_ -> presetLoader());
         editSettingsButton.addActionListener(_ -> enableSettingsEditing());
         loadSettingsButton.addActionListener(_ -> loadSettings());
-        saveSettingsButton.addActionListener(_ -> saveQS());
+        saveSettingsButton.addActionListener(_ -> saveSettings());
         settingsButton.addActionListener(_ -> settingsMenu.show(settingsButton,0,settingsButton.getHeight()));
         themeSelectionMenuItem.addActionListener(_ -> new ThemeSelectionDialog(this, frame));
         customNamesEditorMenuItem.addActionListener(_ -> customNamesEditorMenuItemActionPerformed());
@@ -1618,7 +1620,17 @@ public class RandomizerGUI implements RandomizerUI {
         settingsOpenChooser.setFileFilter(new SettingsFileFilter());
 
         settingsSaveChooser.setDialogType(javax.swing.JFileChooser.SAVE_DIALOG);
-        settingsSaveChooser.setFileFilter(new SettingsFileFilter());
+        settingsSaveChooser.setFileFilter(new FileFilter() {
+            @Override
+            public boolean accept(File f) {
+                return f.isDirectory() || f.getName().endsWith(".settings");
+            }
+
+            @Override
+            public String getDescription() {
+                return "Pokémon Randomizer Settings (.settings)";
+            }
+        });
 
         qsUpdateChooser.setFileFilter(new SettingsFileFilter());
 
@@ -2049,29 +2061,18 @@ public class RandomizerGUI implements RandomizerUI {
         }
     }
 
-    private void saveQS() {
-        // TODO: entirely rewrite
-
-        /*
-        if (this.romHandler == null) {
-            return;
-        }
-        qsSaveChooser.setSelectedFile(null);
-        int returnVal = qsSaveChooser.showSaveDialog(frame);
+    private void saveSettings() {
+        settingsSaveChooser.setSelectedFile(null);
+        int returnVal = settingsSaveChooser.showSaveDialog(frame);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
-            File fh = qsSaveChooser.getSelectedFile();
-            // Fix or add extension
-            fh = FileNameFunctions.fixFilename(fh, "rnqs");
-            // Save now?
+            File fh = settingsSaveChooser.getSelectedFile();
+            fh = FileNameFunctions.fixFilename(fh, "settings");
             try {
-                FileOutputStream fos = new FileOutputStream(fh);
-                getCurrentSettings().writeToFileFormat(fos);
-                fos.close();
+                Files.writeString(fh.toPath(), settingsManager.toString(), StandardCharsets.UTF_8);
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(frame, bundle.getString("GUI.saveSettings.settingsSaveFailedDialog.message"));
             }
         }
-         */
     }
 
     private void recordCPGAsLastUsed(CustomPlayerGraphics cpg) {

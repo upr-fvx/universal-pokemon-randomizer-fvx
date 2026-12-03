@@ -28,14 +28,14 @@
         </properties>
         <border type="none"/>
         <children>
-          <scrollpane id="15901">
+          <scrollpane id="15901" binding="generalTab">
             <constraints>
               <tabbedpane title-resource-bundle="com/uprfvx/random/gui/Bundle" title-key="GUI.generalTab.title"/>
             </constraints>
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="a7178" layout-manager="GridBagLayout">
+              <grid id="a7178" binding="generalTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties/>
                 <border type="none"/>
@@ -586,7 +586,7 @@
             </properties>
             <border type="none"/>
             <children>
-              <grid id="54bda" layout-manager="GridBagLayout">
+              <grid id="54bda" binding="traitsTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties/>
                 <border type="none"/>
@@ -1381,22 +1381,14 @@
                           <toolTipText resource-bundle="com/uprfvx/random/gui/Bundle" key="GUI.traitsTab.evolutionPanel.makeEasierCheckBox.toolTipText"/>
                         </properties>
                       </component>
-                      <component id="65825" class="javax.swing.JSlider" binding="peMakeEvolutionsEasierLvlSlider">
+                      <component id="45c81" class="com.uprfvx.random.gui.SpinSlider" binding="peMakeEvolutionsEasierLvlSpinSlider">
                         <constraints>
-                          <grid row="3" column="4" row-span="2" col-span="1" vsize-policy="0" hsize-policy="6" anchor="9" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="3" column="4" row-span="2" col-span="2" vsize-policy="3" hsize-policy="3" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                           <gridbag weightx="0.0" weighty="0.0"/>
                         </constraints>
                         <properties>
-                          <enabled value="false"/>
-                          <majorTickSpacing value="5"/>
-                          <maximum value="55"/>
-                          <minimum value="30"/>
-                          <minorTickSpacing value="1"/>
-                          <paintLabels value="true"/>
-                          <paintTicks value="true"/>
-                          <snapToTicks value="true"/>
-                          <toolTipText resource-bundle="com/uprfvx/random/gui/Bundle" key="GUI.traitsTab.evolutionPanel.makeEasierLevelSlider.toolTipText"/>
-                          <value value="40"/>
+                          <enabled value="true"/>
+                          <value value="0"/>
                         </properties>
                       </component>
                     </children>
@@ -1522,7 +1514,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="313b7" layout-manager="GridBagLayout">
+              <grid id="313b7" binding="givenTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties/>
                 <border type="none"/>
@@ -2143,7 +2135,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="f599e" layout-manager="GridBagLayout">
+              <grid id="f599e" binding="movesTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties/>
                 <border type="none"/>
@@ -2492,7 +2484,7 @@
             </properties>
             <border type="none"/>
             <children>
-              <grid id="c4c9e" layout-manager="GridBagLayout">
+              <grid id="c4c9e" binding="foeTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties/>
                 <border type="none"/>
@@ -3478,7 +3470,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="59ef3" layout-manager="GridBagLayout">
+              <grid id="59ef3" binding="wildTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties>
                   <enabled value="false"/>
@@ -4136,7 +4128,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="c0784" layout-manager="GridBagLayout">
+              <grid id="c0784" binding="teachingTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties>
                   <enabled value="false"/>
@@ -4635,7 +4627,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="42a4d" layout-manager="GridBagLayout">
+              <grid id="42a4d" binding="itemsTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties>
                   <enabled value="false"/>
@@ -5080,7 +5072,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="653db" layout-manager="GridBagLayout">
+              <grid id="653db" binding="typesTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties>
                   <enabled value="false"/>
@@ -5235,7 +5227,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <grid id="900f1" layout-manager="GridBagLayout">
+              <grid id="900f1" binding="graphicsTabPanel" layout-manager="GridBagLayout">
                 <constraints/>
                 <properties>
                   <enabled value="false"/>
@@ -5388,7 +5380,7 @@
                     <children>
                       <component id="a712d" class="javax.swing.JRadioButton" binding="cpgUnchangedRadioButton">
                         <constraints>
-                          <grid row="3" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+                          <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
                           <gridbag top="0" left="0" bottom="0" right="140" weightx="0.0" weighty="0.0"/>
                         </constraints>
                         <properties>
@@ -5399,13 +5391,13 @@
                       </component>
                       <hspacer id="5010d">
                         <constraints>
-                          <grid row="3" column="3" row-span="2" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="1" column="3" row-span="2" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                           <gridbag weightx="0.1" weighty="0.0"/>
                         </constraints>
                       </hspacer>
                       <hspacer id="5fde0">
                         <constraints>
-                          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                           <gridbag weightx="0.0" weighty="0.0"/>
                         </constraints>
                       </hspacer>
@@ -5415,30 +5407,15 @@
                           <gridbag weightx="0.0" weighty="0.0"/>
                         </constraints>
                       </vspacer>
-                      <vspacer id="65044">
-                        <constraints>
-                          <grid row="2" column="1" row-span="1" col-span="3" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
-                          <gridbag weightx="0.0" weighty="0.0"/>
-                        </constraints>
-                      </vspacer>
                       <vspacer id="ec8b7">
                         <constraints>
-                          <grid row="5" column="2" row-span="1" col-span="2" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
+                          <grid row="3" column="2" row-span="1" col-span="2" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
                           <gridbag weightx="0.0" weighty="0.0"/>
                         </constraints>
                       </vspacer>
-                      <component id="b827b" class="javax.swing.JLabel" binding="cpgNotExistLabel">
-                        <constraints>
-                          <grid row="1" column="1" row-span="1" col-span="3" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
-                          <gridbag weightx="0.0" weighty="0.0"/>
-                        </constraints>
-                        <properties>
-                          <text resource-bundle="com/uprfvx/random/gui/Bundle" key="GUI.graphicsTab.customPlayerPanel.notExistLabel"/>
-                        </properties>
-                      </component>
                       <component id="77b87" class="javax.swing.JRadioButton" binding="cpgCustomRadioButton">
                         <constraints>
-                          <grid row="4" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="9" fill="0" indent="0" use-parent-layout="false"/>
+                          <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="9" fill="0" indent="0" use-parent-layout="false"/>
                           <gridbag weightx="0.0" weighty="0.0"/>
                         </constraints>
                         <properties>
@@ -5449,7 +5426,7 @@
                       </component>
                       <nested-form id="c55e0" form-file="com/uprfvx/random/gui/CPGSelection.form" binding="cpgSelection">
                         <constraints>
-                          <grid row="4" column="2" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+                          <grid row="2" column="2" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
                           <gridbag weightx="0.0" weighty="0.0"/>
                         </constraints>
                       </nested-form>
@@ -5459,6 +5436,55 @@
               </grid>
             </children>
           </scrollpane>
+          <grid id="4bb37" binding="infoTab" layout-manager="BorderLayout" hgap="0" vgap="0">
+            <constraints>
+              <tabbedpane title-resource-bundle="com/uprfvx/random/gui/Bundle" title-key="GUI.infoTab.title"/>
+            </constraints>
+            <properties/>
+            <border type="none"/>
+            <children>
+              <component id="9ca53" class="javax.swing.JLabel" binding="infoLabel">
+                <constraints border-constraint="Center"/>
+                <properties>
+                  <horizontalAlignment value="0"/>
+                  <horizontalTextPosition value="0"/>
+                  <text resource-bundle="com/uprfvx/random/gui/Bundle" key="GUI.infoTab.infoLabel.openROM.text"/>
+                  <verticalAlignment value="0"/>
+                </properties>
+              </component>
+              <grid id="e2e28" binding="editSettingsPanel" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                <margin top="0" left="0" bottom="0" right="0"/>
+                <constraints border-constraint="South"/>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <component id="4cd9b" class="javax.swing.JLabel">
+                    <constraints>
+                      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <horizontalAlignment value="10"/>
+                      <horizontalTextPosition value="11"/>
+                      <text resource-bundle="com/uprfvx/random/gui/Bundle" key="GUI.infoTab.editSettingsLabel.text"/>
+                    </properties>
+                  </component>
+                  <vspacer id="d947d">
+                    <constraints>
+                      <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="1" anchor="0" fill="2" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                  </vspacer>
+                  <component id="1e635" class="javax.swing.JButton" binding="editSettingsButton" default-binding="true">
+                    <constraints>
+                      <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+                    </constraints>
+                    <properties>
+                      <text resource-bundle="com/uprfvx/random/gui/Bundle" key="GUI.infoTab.editSettingsButton.text"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
+            </children>
+          </grid>
         </children>
       </tabbedpane>
       <component id="a7e2c" class="javax.swing.JButton" binding="openROMButton" default-binding="true">

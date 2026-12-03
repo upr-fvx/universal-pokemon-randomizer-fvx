@@ -75,8 +75,8 @@ import static com.uprfvx.random.settings.SettingUtils.*;
  * {@link SettingUtils} contains several helpful functions for convenience.
  * <br><br>
  */
-
 public class Settings {
+
     public static final List<SettingDefinition<? extends Serializable>> ALL_SETTINGS;
     public static final List<SettingDefinition<? extends Serializable>> REMOVED_SETTINGS;
     //When splitting a setting into multiple or changing its type, add the old version to the list of removed settings.

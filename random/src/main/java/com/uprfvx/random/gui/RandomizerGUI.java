@@ -57,6 +57,7 @@ import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
@@ -96,6 +97,9 @@ public class RandomizerGUI implements RandomizerUI {
     //endregion
 
     //region *** General tab ***
+
+    private JScrollPane generalTab;
+    private JPanel generalTabPanel;
 
     //Cosmetic options
     private JPanel cosmeticPanel;
@@ -147,6 +151,8 @@ public class RandomizerGUI implements RandomizerUI {
     //endregion
 
     //region *** Species Traits tab ***
+
+    private JPanel traitsTabPanel;
 
     //Base Stats
     private JPanel statsPanel;
@@ -201,7 +207,7 @@ public class RandomizerGUI implements RandomizerUI {
     private JCheckBox peAllowPikachuEvolutionCheckBox;
     private JCheckBox peUseEstimatedInsteadOfHardcodedLevelsCheckBox;
     private JCheckBox peMakeEvolutionsEasierCheckBox;
-    private JSlider peMakeEvolutionsEasierLvlSlider;
+    private SpinSlider peMakeEvolutionsEasierLvlSpinSlider;
     //--Randomize
     private JPanel evolutionInnerPanel;
     private JRadioButton peUnchangedRadioButton;
@@ -227,6 +233,8 @@ public class RandomizerGUI implements RandomizerUI {
     //endregion
 
     //region *** Given Pokemon tab ***
+
+    private JPanel givenTabPanel;
 
     //Starter Pokemon
     private JPanel startersPanel;
@@ -275,6 +283,8 @@ public class RandomizerGUI implements RandomizerUI {
 
     //region *** Moves and Movesets ***
 
+    private JPanel movesTabPanel;
+
     //Move Traits
     private JPanel moveTraitsPanel;
     private JCheckBox mtRandomizeMovePowerCheckBox;
@@ -303,6 +313,8 @@ public class RandomizerGUI implements RandomizerUI {
     //endregion
 
     //region *** Foe Pokemon ***
+
+    private JPanel foeTabPanel;
 
     //Trainer Pokemon
     private JPanel trainersPanel;
@@ -395,6 +407,8 @@ public class RandomizerGUI implements RandomizerUI {
 
     //region *** Wild Pokemon ***
 
+    private JPanel wildTabPanel;
+
     //Random Encounters
     private JPanel wpPanel;
     private JCheckBox wpRandomizeWildPokemonCheckBox;
@@ -453,6 +467,8 @@ public class RandomizerGUI implements RandomizerUI {
 
     //region *** Move Teaching ***
 
+    private JPanel teachingTabPanel;
+
     //TMs & HMs
     private JPanel tmsPanel;
     //--Moves
@@ -496,6 +512,8 @@ public class RandomizerGUI implements RandomizerUI {
 
     //region *** Items ***
 
+    private JPanel itemsTabPanel;
+
     //General
     private JPanel generalItemsPanel;
     private JCheckBox giBanLuckyEggCheckBox;
@@ -536,6 +554,8 @@ public class RandomizerGUI implements RandomizerUI {
 
     //region *** Types ***
 
+    private JPanel typesTabPanel;
+
     //Type Effectiveness
     private JPanel effectivenessPanel;
     private JRadioButton teUnchangedRadioButton;
@@ -550,6 +570,8 @@ public class RandomizerGUI implements RandomizerUI {
 
     //region *** Graphics ***
 
+    private JPanel graphicsTabPanel;
+
     //Species Palettes
     private JPanel palettesPanel;
     private JLabel spalPartiallyImplementedLabel;
@@ -561,13 +583,18 @@ public class RandomizerGUI implements RandomizerUI {
 
     //Custom Player Graphics
     private JPanel customPlayerPanel;
-    private JLabel cpgNotExistLabel;
     private JRadioButton cpgUnchangedRadioButton;
     private JRadioButton cpgCustomRadioButton;
     private CPGSelection cpgSelection;
 
-
     //endregion
+
+    //region *** Info ***
+
+    private JPanel infoTab;
+    private JPanel editSettingsPanel;
+    private JButton editSettingsButton;
+    private JLabel infoLabel;
 
     //endregion
 
@@ -583,6 +610,8 @@ public class RandomizerGUI implements RandomizerUI {
     private final ResourceBundle nameBundle;
     protected RomHandler.Factory[] checkHandlers;
     private RomHandler romHandler;
+
+    private boolean settingsEditingEnabled;
 
     private Theme theme = Theme.DEFAULT;
     private boolean initialPopup = true;
@@ -643,48 +672,53 @@ public class RandomizerGUI implements RandomizerUI {
             checkCustomNames();
         }
 
-        new Thread(() -> {
-            String latestVersionString = "???";
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                String latestVersionString = "???";
 
-            try {
+                try {
 
-                URL url = new URI(SysConstants.RELEASES_API_URL).toURL();
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("GET");
-                conn.setRequestProperty("Accept", "application/json");
-                conn.setConnectTimeout(2000);
-                conn.setReadTimeout(2000);
+                    URL url = new URI(SysConstants.RELEASES_API_URL).toURL();
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("GET");
+                    conn.setRequestProperty("Accept", "application/json");
+                    conn.setConnectTimeout(2000);
+                    conn.setReadTimeout(2000);
 
-                BufferedReader br = new BufferedReader(new InputStreamReader((conn.getInputStream())));
+                    BufferedReader br = new BufferedReader(new InputStreamReader((conn.getInputStream())));
 
-                String output;
-                while ((output = br.readLine()) != null) {
-                    String[] a = output.split("tag_name\":\"");
-                    if (a.length > 1) {
-                        latestVersionString = a[1].split("\",")[0];
+                    String output;
+                    while ((output = br.readLine()) != null) {
+                        String[] a = output.split("tag_name\":\"");
+                        if (a.length > 1) {
+                            latestVersionString = a[1].split("\",")[0];
+                        }
                     }
+
+                    conn.disconnect();
+
+                } catch (Exception e) {
+                    System.err.println("Could not find latest version using the internet. " + e.getMessage());
                 }
 
-                conn.disconnect();
-
-            } catch (Exception e) {
-                e.printStackTrace();
+                // If the release version is newer than this version, bold it to make it more obvious.
+                if (Version.isReleaseVersionNewer(latestVersionString)) {
+                    latestVersionString = String.format("<b>%s</b>", latestVersionString);
+                }
+                String finalLatestVersionString = latestVersionString;
+                SwingUtilities.invokeLater(() -> websiteLinkLabel.setText(
+                        String.format(bundle.getString("GUI.header.websiteLinkLabel.text"), finalLatestVersionString)));
+                return null;
             }
-
-            // If the release version is newer than this version, bold it to make it more obvious.
-            if (Version.isReleaseVersionNewer(latestVersionString)) {
-                latestVersionString = String.format("<b>%s</b>", latestVersionString);
-            }
-            String finalLatestVersionString = latestVersionString;
-            SwingUtilities.invokeLater(() -> websiteLinkLabel.setText(
-                    String.format(bundle.getString("GUI.header.websiteLinkLabel.text"), finalLatestVersionString)));
-        }).run();
+        }.execute();
 
         frame.setTitle(String.format(bundle.getString("GUI.windowTitle"),Version.LATEST.name));
 
         settingsManager = new SettingsManager();
         associateSettingControls();
         initVisibilityListeners();
+        initLabelValueListeners();
 
         openROMButton.addActionListener(_ -> selectAndOpenRom());
 
@@ -695,7 +729,7 @@ public class RandomizerGUI implements RandomizerUI {
                 try {
                     desktop.browse(new URI(SysConstants.RELEASES_URL));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    System.out.println("Could not open the Releases web page. " + ex.getMessage());
                 }
             }
         });
@@ -706,12 +740,13 @@ public class RandomizerGUI implements RandomizerUI {
                 try {
                     desktop.browse(new URI(SysConstants.WIKI_HOME_URL));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    System.out.println("Could not open the Wiki web page. " + ex.getMessage());
                 }
             }
         });
         randomizeSaveButton.addActionListener(this::randomizeButtonPressed);
         premadeSeedButton.addActionListener(_ -> presetLoader());
+        editSettingsButton.addActionListener(_ -> enableSettingsEditing());
         loadSettingsButton.addActionListener(_ -> loadQS());
         saveSettingsButton.addActionListener(_ -> saveQS());
         settingsButton.addActionListener(_ -> settingsMenu.show(settingsButton,0,settingsButton.getHeight()));
@@ -744,6 +779,8 @@ public class RandomizerGUI implements RandomizerUI {
             }
         });
         batchRandomizationMenuItem.addActionListener(_ -> batchRandomizationSettingsDialog());
+
+        initialState();
     }
 
     private void associateSettingControls() {
@@ -859,7 +896,7 @@ public class RandomizerGUI implements RandomizerUI {
                 associateCheckBox(Name.SPECIES_EVOLUTIONS_ALLOW_PIKACHU_EVOLUTION, peAllowPikachuEvolutionCheckBox),
                 associateCheckBox(Name.SPECIES_EVOLUTIONS_CHANGES_USE_ESTIMATED_LEVELS, peUseEstimatedInsteadOfHardcodedLevelsCheckBox),
                 associateCheckBox(Name.SPECIES_EVOLUTIONS_MAKE_EASIER, peMakeEvolutionsEasierCheckBox),
-                associateSlider(Name.SPECIES_EVOLUTIONS_EASIER_SCALING_LEVEL, peMakeEvolutionsEasierLvlSlider),
+                associateSpinSlider(Name.SPECIES_EVOLUTIONS_EASIER_SCALING_LEVEL, peMakeEvolutionsEasierLvlSpinSlider),
                 //--Randomize
                 associateButtonSet(Name.RANDOMIZE_SPECIES_EVOLUTIONS,
                         Map.of(
@@ -901,7 +938,6 @@ public class RandomizerGUI implements RandomizerUI {
                         this::getSpeciesNameOrRandom),
                 associateIntComboBoxUsingDisplayFunction(Name.STARTER_CUSTOM_3, spCustom3ComboBox,
                         this::getSpeciesNameOrRandom),
-                //TODO: figure out how to handle species combo boxes
                 associateSpinner(Name.STARTERS_BST_MINIMUM, spBSTMinimumSpinner, spBSTMinimumCheckbox),
                 associateSpinner(Name.STARTERS_BST_MAXIMUM, spBSTMaximumSpinner, spBSTMaximumCheckbox),
                 associateCheckBox(Name.STARTERS_NO_LEGENDARIES, spNoLegendariesCheckBox),
@@ -1307,7 +1343,24 @@ public class RandomizerGUI implements RandomizerUI {
     //endregion
 
     private void initVisibilityListeners() {
+        // all tabs panels should be here
+        // (excluding "info")
+        // (tab panels instead of the tab components directly, because then we can
+        //  reuse the logic for listening to panel components being visible.)
+        List<JPanel> tabs = List.of(
+                generalTabPanel, traitsTabPanel, givenTabPanel, movesTabPanel, foeTabPanel, wildTabPanel,
+                teachingTabPanel, itemsTabPanel, typesTabPanel, graphicsTabPanel
+        );
+        for (JPanel tabPanel : tabs) {
+            ComponentListener autoDisableTabListener = new AnyComponentVisibleListener(
+                    tabPanel, (anyComponentsVisible) -> enableTab(tabPanel, anyComponentsVisible));
+            for (Component component : tabPanel.getComponents()) {
+                component.addComponentListener(autoDisableTabListener);
+            }
+        }
+
         // all panels in the tabs should be here
+        // (excluding anything in "info")
         List<JPanel> panels = List.of(
                 // General Options
                 cosmeticPanel, limitPanel, banSpeciesPanel, qolTweaksPanel, balanceTweaksPanel,
@@ -1333,14 +1386,15 @@ public class RandomizerGUI implements RandomizerUI {
                 palettesPanel, customPlayerPanel
         );
         for (JPanel panel : panels) {
-            ComponentListener autoHidePanelListener = new AutoHidePanelListener(panel);
+            ComponentListener autoHidePanelListener = new AnyComponentVisibleListener(
+                    panel, panel::setVisible);
             for (Component component : panel.getComponents()) {
                 component.addComponentListener(autoHidePanelListener);
             }
         }
 
-        // TODO: auto-disable tabbed panes
-
+        // Some labels relate to Settings, should only show up when those Settings do.
+        // Those connections need to be hard-coded here.
         AutoHideListener.associate(tpTypeDiversityLabel, settingsManager,
                 Name.TRAINERS_BOSSES_USE_DIVERSE_TYPES,
                 Name.TRAINERS_IMPORTANT_USE_DIVERSE_TYPES,
@@ -1357,6 +1411,8 @@ public class RandomizerGUI implements RandomizerUI {
                 Name.TRAINERS_BETTER_MOVESETS_FOR_BOSSES,
                 Name.TRAINERS_BETTER_MOVESETS_FOR_IMPORTANT,
                 Name.TRAINERS_BETTER_MOVESETS_FOR_REGULAR);
+        AutoHideListener.associate(tpCalculatedFullyEvolvedLvlLabel, settingsManager,
+                Name.TRAINERS_EVOLVE_POKEMON);
         AutoHideListener.associate(tbsExcludeLabel, settingsManager,
                 Name.BATTLE_STYLE_BAN_SINGLE, Name.BATTLE_STYLE_BAN_DOUBLE,
                 Name.BATTLE_STYLE_BAN_DOUBLE, Name.BATTLE_STYLE_BAN_ROTATION);
@@ -1364,12 +1420,34 @@ public class RandomizerGUI implements RandomizerUI {
                 Name.WILD_MINIMUM_CATCH_RATE_SELECTION);
     }
 
-    private static class AutoHidePanelListener implements ComponentListener {
+    /**
+     * Enable/disable the tab in {@link #randomizationSettingsTabbedPane} that contains the given tabPanel.<br>
+     * If settingsEditingEnabled == false, this does nothing.
+     */
+    private void enableTab(JPanel tabPanel, Boolean enable) {
+        if (!settingsEditingEnabled) return;
+
+        // The tabPanel should be inside a JViewport, inside a JScrollPane.
+        // The JScrollPane should be a component of randomizationSettingsTabbedPane, representing a tab.
+        Container tab = tabPanel.getParent().getParent();
+        int tabIndex = randomizationSettingsTabbedPane.indexOfComponent(tab);
+        randomizationSettingsTabbedPane.setEnabledAt(tabIndex, enable);
+    }
+
+    private static class AnyComponentVisibleListener implements ComponentListener {
 
         private final JPanel panel;
+        private final Consumer<Boolean> action;
 
-        public AutoHidePanelListener(JPanel panel) {
+        /**
+         * Creates a new {@link AnyComponentVisibleListener}.
+         * @param panel The {@link JPanel} whose components should be listened to.
+         * @param action The action to do when any component is shown/hidden.
+         *               Takes a boolean representing any component being visible.
+         */
+        public AnyComponentVisibleListener(JPanel panel, Consumer<Boolean> action) {
             this.panel = panel;
+            this.action = action;
         }
 
         @Override
@@ -1379,7 +1457,7 @@ public class RandomizerGUI implements RandomizerUI {
 
         @Override
         public void componentShown(ComponentEvent e) {
-            panel.setVisible(true);
+            action.accept(true);
         }
 
         @Override
@@ -1393,7 +1471,7 @@ public class RandomizerGUI implements RandomizerUI {
                     break;
                 }
             }
-            panel.setVisible(anyComponentVisible);
+            action.accept(anyComponentVisible);
         }
     }
 
@@ -1409,17 +1487,37 @@ public class RandomizerGUI implements RandomizerUI {
         }
     }
 
+    /**
+     * Initializes listeners for labels that need to change their values
+     * depending on the state of other GUI elements/settings.
+     */
+    private void initLabelValueListeners() {
+        tpTrainersEvolveTheirPokemonCheckbox.addActionListener(_ -> updateFullyEvolvedAtLvlLabel());
+        tpPercentageEvolutionLevelModifierSpinSlider.addChangeListener(_ -> updateFullyEvolvedAtLvlLabel());
+        peMakeEvolutionsEasierCheckBox.addActionListener(_ -> updateFullyEvolvedAtLvlLabel());
+        peMakeEvolutionsEasierLvlSpinSlider.addChangeListener(_ -> updateFullyEvolvedAtLvlLabel());
+    }
+
     private void updateFullyEvolvedAtLvlLabel() {
+        String levelString = "--";
+        tpCalculatedFullyEvolvedLvlLabel.setEnabled(false);
         if (settingsManager.get(Name.TRAINERS_EVOLVE_POKEMON)) {
-            int highestEvoLvl = settingsManager.get(Name.SPECIES_EVOLUTIONS_MAKE_EASIER)
-                    ? settingsManager.get(Name.SPECIES_EVOLUTIONS_EASIER_SCALING_LEVEL)
-                    : romHandler.getHighestEvoLvl();
-            int percMod = settingsManager.get(Name.TRAINERS_EVOLVE_LEVEL_PERCENT_MODIFIER);
-            int modifiedLevel = (int) Math.ceil(highestEvoLvl * (1 + percMod / 100.0));
-            tpCalculatedFullyEvolvedLvlLabel.setText(String.format(
-                    bundle.getString("GUI.foeTab.trainersPanel.calculatedFullyEvolvedLvlLabel.text"),
-                    Math.clamp(modifiedLevel, 1, 100)));
+            boolean easierEvos = settingsManager.get(Name.SPECIES_EVOLUTIONS_MAKE_EASIER);
+
+            if (easierEvos || romHandler != null) {
+                int highestEvoLvl = settingsManager.get(Name.SPECIES_EVOLUTIONS_MAKE_EASIER)
+                        ? settingsManager.get(Name.SPECIES_EVOLUTIONS_EASIER_SCALING_LEVEL)
+                        : romHandler.getHighestEvoLvl();
+                int percMod = settingsManager.get(Name.TRAINERS_EVOLVE_LEVEL_PERCENT_MODIFIER);
+                System.out.println("high=" + highestEvoLvl + " | perc=" + percMod);
+                int modifiedLevel = (int) Math.ceil(highestEvoLvl * (1 + percMod / 100.0));
+                levelString = "" + Math.clamp(modifiedLevel, 1, 100);
+                tpCalculatedFullyEvolvedLvlLabel.setEnabled(true);
+            }
         }
+        tpCalculatedFullyEvolvedLvlLabel.setText(String.format(
+                bundle.getString("GUI.foeTab.trainersPanel.calculatedFullyEvolvedLvlLabel.text"),
+                levelString));
     }
 
     private void showInitialPopup() {
@@ -1440,7 +1538,7 @@ public class RandomizerGUI implements RandomizerUI {
                     try {
                         desktop.browse(new URI(SysConstants.WIKI_IMPORTANT_INFO_URL));
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+                        System.out.println("Could not open the Wiki web page. " + ex.getMessage());
                     }
                 }
             });
@@ -1509,8 +1607,6 @@ public class RandomizerGUI implements RandomizerUI {
     private void initExplicit() {
 
         versionLabel.setText(String.format(bundle.getString("GUI.header.versionLabel.text"), Version.LATEST.name));
-        spalPartiallyImplementedLabel.setVisible(false);
-        cpgNotExistLabel.setVisible(false);
         websiteLinkLabel.setCursor(new java.awt.Cursor(Cursor.HAND_CURSOR));
         wikiLinkLabel.setCursor(new java.awt.Cursor(Cursor.HAND_CURSOR));
 
@@ -1527,98 +1623,6 @@ public class RandomizerGUI implements RandomizerUI {
         qsUpdateChooser.setFileFilter(new QSFileFilter());
 
         settingsMenu = new JPopupMenu();
-
-        SpinnerModel bossTrainerModel = new SpinnerNumberModel(
-                1,
-                1,
-                5,
-                1
-        );
-        SpinnerModel importantTrainerModel = new SpinnerNumberModel(
-                1,
-                1,
-                5,
-                1
-        );
-        SpinnerModel regularTrainerModel = new SpinnerNumberModel(
-                1,
-                1,
-                5,
-                1
-        );
-
-        SpinnerModel eliteFourUniquePokemonModel = new SpinnerNumberModel(
-                1,
-                1,
-                2,
-                1
-        );
-
-        sbstRandomBuffNerfSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                0,
-                50,
-                1
-        ));
-
-        sePercentageLevelModifierSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                -100,
-                155,
-                1
-        ));
-
-        slmForceGoodDamagingSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                0,
-                100,
-                1
-        ));
-
-        tpAddToBossTrainersSpinner.setModel(bossTrainerModel);
-        tpAddToImportantTrainersSpinner.setModel(importantTrainerModel);
-        tpAddToRegularTrainersSpinner.setModel(regularTrainerModel);
-        tpEliteFourUniquePokemonSpinner.setModel(eliteFourUniquePokemonModel);
-        tpPercentageEvolutionLevelModifierSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                -100,
-                155,
-                1
-        ));
-        tpPercentageLevelModifierSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                -100,
-                155,
-                1
-        ));
-
-        totpPercentageLevelModifierSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                -100,
-                155,
-                1
-        ));
-
-        wpPercentageLevelModifierSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                -100,
-                155,
-                1
-        ));
-
-        tmmForceGoodDamagingSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                0,
-                100,
-                1
-        ));
-
-        mtmForceGoodDamagingSpinSlider.setModel(new SpinnerNumberModel(
-                0,
-                0,
-                100,
-                1
-        ));
 
         themeSelectionMenuItem = new JMenuItem();
         themeSelectionMenuItem.setText(bundle.getString("GUI.header.settingsMenu.themeSelectionMenuItem.text"));
@@ -2044,13 +2048,10 @@ public class RandomizerGUI implements RandomizerUI {
                             String.format(bundle.getString("GUI.loadSettings.settingsLoadedDialog.message"), fh.getName()));
                 });
             } catch (UnsupportedOperationException ex) {
-                ex.printStackTrace();
                 JOptionPane.showMessageDialog(frame, ex.getMessage());
             } catch (IllegalArgumentException ex) {
-                ex.printStackTrace();
                 JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.invalidSettingsFileDialog.message"));
             } catch (IOException ex) {
-                ex.printStackTrace();
                 JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsLoadFailedDialog.message"));
             }
         }
@@ -2140,7 +2141,7 @@ public class RandomizerGUI implements RandomizerUI {
                     try {
                         desktop.browse(new URI(SysConstants.WIKI_3DS_INFO_URL  + "#changes-to-saving-a-rom-when-working-with-3ds-games"));
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+                        System.out.println("Could not open the Wiki web page about 3DS saving. " + ex.getMessage());
                     }
                 }
             });
@@ -2299,7 +2300,7 @@ public class RandomizerGUI implements RandomizerUI {
                 try {
                     desktop.browse(new URI(url));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    System.err.println("Could not open web page: " + url + " . " + ex.getMessage());
                 }
             }
         });
@@ -2692,8 +2693,6 @@ public class RandomizerGUI implements RandomizerUI {
                 ps.println(settingsManager);
             }
             ps.println("Java Version: " + System.getProperty("java.version") + ", " + System.getProperty("java.vm.name"));
-            PrintStream e1 = System.err;
-            System.setErr(ps);
             if (this.romHandler != null) {
                 try {
                     ps.println("ROM: " + romHandler.getROMName());
@@ -2704,14 +2703,13 @@ public class RandomizerGUI implements RandomizerUI {
                     // Do nothing, just don't fail
                 }
             }
-            ex.printStackTrace();
+            ex.printStackTrace(ps);
             ps.println();
             ps.println("--ROM Diagnostics--");
             if (!romHandler.isRomValid(null)) {
                 ps.println(bundle.getString("Log.InvalidRomLoaded"));
             }
             romHandler.printRomDiagnostics(ps);
-            System.setErr(e1);
             ps.close();
             if (showMessage) {
                 JOptionPane.showMessageDialog(mainPanel,
@@ -2737,22 +2735,45 @@ public class RandomizerGUI implements RandomizerUI {
 
         gameMascotLabel.setIcon(emptyIcon);
 
-        setInitialButtonState(openROMButton, randomizeSaveButton, premadeSeedButton, settingsButton,
-                loadSettingsButton, saveSettingsButton);
-        enableButtons(openROMButton, randomizeSaveButton, premadeSeedButton, settingsButton);
+        setInitialButtonState(openROMButton, randomizeSaveButton, premadeSeedButton, settingsButton);
+        enableButtons(openROMButton, premadeSeedButton, settingsButton);
 
-        // the buttons in the main part of the gui (randomization options):
-        // TODO: set all settings to default (should set the connected GUI elements accordingly)
+        infoLabel.setText(bundle.getString("GUI.infoTab.infoLabel.openROM.text"));
+        disableSettingsEditing();
 
-        // TODO: relabel the relevant spin boxes (i.e. starter selection)
+        settingsManager.resetAll();
 
         // TODO: look at these labels closer
-        tpCalculatedFullyEvolvedLvlLabel.setVisible(true);
-        tpCalculatedFullyEvolvedLvlLabel.setEnabled(false);
         tpCalculatedFullyEvolvedLvlLabel.setText(String.format(bundle.getString("GUI.foeTab.trainersPanel.calculatedFullyEvolvedLvlLabel.text"), "--"));
-		tpAdditionalPokemonForLabel.setVisible(true);
-		tpHeldItemsLabel.setVisible(true);
         spalPartiallyImplementedLabel.setVisible(false);
+    }
+
+    private void disableSettingsEditing() {
+        setInitialButtonState(loadSettingsButton, saveSettingsButton);
+
+        int infoIndex = randomizationSettingsTabbedPane.indexOfComponent(infoTab);
+        randomizationSettingsTabbedPane.setSelectedIndex(infoIndex);
+
+        for (int i = 0; i < randomizationSettingsTabbedPane.getTabCount(); i++) {
+            randomizationSettingsTabbedPane.setEnabledAt(i, i == infoIndex);
+        }
+        settingsEditingEnabled = false;
+
+        editSettingsPanel.setVisible(true);
+    }
+
+    private void enableSettingsEditing() {
+        enableButtons(loadSettingsButton, saveSettingsButton);
+
+        int generalIndex = randomizationSettingsTabbedPane.indexOfComponent(generalTab);
+        randomizationSettingsTabbedPane.setSelectedIndex(generalIndex);
+
+        for (int i = 0; i < randomizationSettingsTabbedPane.getTabCount(); i++) {
+            randomizationSettingsTabbedPane.setEnabledAt(i, true);
+        }
+        settingsEditingEnabled = true;
+
+        editSettingsPanel.setVisible(false);
     }
 
     /**
@@ -2859,29 +2880,22 @@ public class RandomizerGUI implements RandomizerUI {
                 romSupportLabel.setForeground(Color.BLACK);
             }
 
-            raceModeCheckBox.setEnabled(true);
+            infoLabel.setText(bundle.getString("GUI.infoTab.infoLabel.saveROM.text"));
 
-            loadSettingsButton.setEnabled(true);
-            saveSettingsButton.setEnabled(true);
+            enableSettingsEditing();
+            raceModeCheckBox.setEnabled(true);
+            randomizeSaveButton.setEnabled(true);
 
             settingsManager.unassociateGame();
             settingsManager.associateGame(romHandler);
+
             // TODO: clean up
 
-            // Types
-            boolean typeSupport = romHandler.hasTypeEffectivenessSupport();
-            //typesPanel.setVisible(typeSupport);
-            //We shouldn't use setVisible on the panels directly in the tabbedPane; it causes strange bleedover
-            //Disable it instead
-            randomizationSettingsTabbedPane.setEnabledAt(7, typeSupport);
-
             // Graphics
-            boolean ppalSupport = romHandler.hasPokemonPaletteSupport();
             boolean ppalPartialSupport = romHandler.pokemonPaletteSupportIsPartial();
             spalPartiallyImplementedLabel.setVisible(ppalPartialSupport);
 
             boolean cpgSupport = romHandler.hasCustomPlayerGraphicsSupport();
-            cpgNotExistLabel.setVisible(!cpgSupport);
             cpgUnchangedRadioButton.setVisible(cpgSupport);
             cpgUnchangedRadioButton.setEnabled(cpgSupport);
             cpgUnchangedRadioButton.setSelected(true);
@@ -2893,8 +2907,6 @@ public class RandomizerGUI implements RandomizerUI {
             }
             boolean cpgReplaceChoiceSupport = cpgSupport && romHandler.hasMultiplePlayerCharacters();
             cpgSelection.setReplaceChoiceVisible(cpgReplaceChoiceSupport);
-
-            randomizationSettingsTabbedPane.setEnabledAt(8, ppalSupport || cpgSupport);
 
             applyGameUpdateMenuItem.setVisible(romHandler.generationOfPokemon() >= 6);
 
@@ -3690,7 +3702,7 @@ public class RandomizerGUI implements RandomizerUI {
             }
             sc.close();
         } catch (IOException ex) {
-            ex.printStackTrace();
+            System.out.println("Could not read config file. " + ex.getMessage());
         }
     }
 

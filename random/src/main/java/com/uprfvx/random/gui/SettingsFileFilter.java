@@ -30,10 +30,13 @@ package com.uprfvx.random.gui;
 /*--  along with this program. If not, see <http://www.gnu.org/licenses/>.  --*/
 /*----------------------------------------------------------------------------*/
 
+import com.uprfvx.random.SysConstants;
+
 import javax.swing.filechooser.FileFilter;
 import java.io.File;
+import java.util.List;
 
-public class QSFileFilter extends FileFilter {
+public class SettingsFileFilter extends FileFilter {
 
     @Override
     public boolean accept(File arg0) {
@@ -44,13 +47,19 @@ public class QSFileFilter extends FileFilter {
         if (!filename.contains(".")) {
             return false;
         }
-        String extension = arg0.getName().substring(arg0.getName().lastIndexOf('.') + 1);
-        return extension.toLowerCase().equals("rnqs");
+        if (filename.equals(SysConstants.CONSOLE_OUTPUT_FILENAME)) {
+            return false;
+        }
+
+        String extension = arg0.getName().substring(
+                arg0.getName().lastIndexOf('.') + 1);
+        return List.of("settings", "preset", "log").contains(extension.toLowerCase())
+                || (filename.startsWith("error_") && extension.equalsIgnoreCase("txt"));
     }
 
     @Override
     public String getDescription() {
-        return "Randomization Quick Settings (*.rnqs)";
+        return "Pokémon Randomizer Settings, Preset, Log, or Error Log file (*.settings, *.preset, *.log, error_*.txt)";
     }
 
 }

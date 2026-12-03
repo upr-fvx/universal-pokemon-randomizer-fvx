@@ -93,7 +93,7 @@ public class RandomizerCoordinator {
             SettingsManager.FromIniResults results = settings.populateFromIni(
                         Files.readString(presetFile.toPath(), StandardCharsets.UTF_8));
             if (!results.success()) {
-                return ReadPresetResults.failure(ReadPresetException.Type.NO_SEED, results.exception());
+                return ReadPresetResults.failure(ReadPresetException.Type.INVALID_SETTINGS, results.exception());
             }
             if (results.versionID() != Version.LATEST.id) {
                 return ReadPresetResults.versionFailure(results.versionID());

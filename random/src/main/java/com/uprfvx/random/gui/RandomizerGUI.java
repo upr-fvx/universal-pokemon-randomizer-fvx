@@ -604,7 +604,7 @@ public class RandomizerGUI implements RandomizerUI {
 
     public static boolean usedLauncher = false;
 
-    private OperationDialog opDialog = new OperationDialog("", frame, true);
+    private final OperationDialog opDialog = new OperationDialog("", frame, true);
 
     private final ResourceBundle bundle;
     private final ResourceBundle nameBundle;
@@ -624,8 +624,8 @@ public class RandomizerGUI implements RandomizerUI {
 
     private final JFileChooser romOpenChooser = new JFileChooser();
     private final JFileChooser romSaveChooser = new JFileChooser();
-    private final JFileChooser qsOpenChooser = new JFileChooser();
-    private final JFileChooser qsSaveChooser = new JFileChooser();
+    private final JFileChooser settingsOpenChooser = new JFileChooser();
+    private final JFileChooser settingsSaveChooser = new JFileChooser();
     private final JFileChooser qsUpdateChooser = new JFileChooser();
     private final JFileChooser gameUpdateChooser = new JFileChooser();
 
@@ -747,7 +747,7 @@ public class RandomizerGUI implements RandomizerUI {
         randomizeSaveButton.addActionListener(this::randomizeButtonPressed);
         premadeSeedButton.addActionListener(_ -> presetLoader());
         editSettingsButton.addActionListener(_ -> enableSettingsEditing());
-        loadSettingsButton.addActionListener(_ -> loadQS());
+        loadSettingsButton.addActionListener(_ -> loadSettings());
         saveSettingsButton.addActionListener(_ -> saveQS());
         settingsButton.addActionListener(_ -> settingsMenu.show(settingsButton,0,settingsButton.getHeight()));
         themeSelectionMenuItem.addActionListener(_ -> new ThemeSelectionDialog(this, frame));
@@ -1594,12 +1594,12 @@ public class RandomizerGUI implements RandomizerUI {
         romOpenChooser.setCurrentDirectory(new File(openDirectory));
         romSaveChooser.setCurrentDirectory(new File(saveDirectory));
         if (new File(RootPath.path + "settings/").exists()) {
-            qsOpenChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
-            qsSaveChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
+            settingsOpenChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
+            settingsSaveChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
             qsUpdateChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
         } else {
-            qsOpenChooser.setCurrentDirectory(new File(RootPath.path));
-            qsSaveChooser.setCurrentDirectory(new File(RootPath.path));
+            settingsOpenChooser.setCurrentDirectory(new File(RootPath.path));
+            settingsSaveChooser.setCurrentDirectory(new File(RootPath.path));
             qsUpdateChooser.setCurrentDirectory(new File(RootPath.path));
         }
     }
@@ -1615,12 +1615,12 @@ public class RandomizerGUI implements RandomizerUI {
         romSaveChooser.setDialogType(javax.swing.JFileChooser.SAVE_DIALOG);
         romSaveChooser.setFileFilter(new ROMFilter());
 
-        qsOpenChooser.setFileFilter(new QSFileFilter());
+        settingsOpenChooser.setFileFilter(new SettingsFileFilter());
 
-        qsSaveChooser.setDialogType(javax.swing.JFileChooser.SAVE_DIALOG);
-        qsSaveChooser.setFileFilter(new QSFileFilter());
+        settingsSaveChooser.setDialogType(javax.swing.JFileChooser.SAVE_DIALOG);
+        settingsSaveChooser.setFileFilter(new SettingsFileFilter());
 
-        qsUpdateChooser.setFileFilter(new QSFileFilter());
+        qsUpdateChooser.setFileFilter(new SettingsFileFilter());
 
         settingsMenu = new JPopupMenu();
 
@@ -2015,44 +2015,36 @@ public class RandomizerGUI implements RandomizerUI {
         return cpgCustomRadioButton.isSelected() ? cpgSelection.getCustomPlayerGraphics() : null;
     }
 
-    private void loadQS() {
-        if (this.romHandler == null) {
-            return;
-        }
-        qsOpenChooser.setSelectedFile(null);
-        int returnVal = qsOpenChooser.showOpenDialog(frame);
+    private void loadSettings() {
+        // TODO: test
+        settingsOpenChooser.setSelectedFile(null);
+        int returnVal = settingsOpenChooser.showOpenDialog(frame);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
-            File fh = qsOpenChooser.getSelectedFile();
+            File fh = settingsOpenChooser.getSelectedFile();
+
+            String ini;
             try {
-                FileInputStream fis = new FileInputStream(fh);
-                SettingsManager settings = SettingsManager.readFromFileFormat(fis);
-                fis.close();
-
-                SwingUtilities.invokeLater(() -> {
-                    // load settings
-                    initialState();
-                    romLoaded();
-                    Settings.StartersMod startersMod = settings.get(Name.RANDOMIZE_STARTERS);
-                    // TODO: might be nice to be able to say "hey your custom starter is not an option"
-//                    if (feedback.isChangedStarter() && startersMod == Settings.StartersMod.CUSTOM) {
-//                        JOptionPane.showMessageDialog(frame, bundle.getString("GUI.saveROM.starterUnavailableDialog.message"));
-//                    }
-                    this.restoreStateFromSettings(settings);
-
-//                    if (settings.isUpdatedFromOldVersion()) {
-//                        // show a warning dialog, but load it
-//                        JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsFileOlderDialog.message"));
-//                    }
-
-                    JOptionPane.showMessageDialog(frame,
-                            String.format(bundle.getString("GUI.loadSettings.settingsLoadedDialog.message"), fh.getName()));
-                });
-            } catch (UnsupportedOperationException ex) {
-                JOptionPane.showMessageDialog(frame, ex.getMessage());
-            } catch (IllegalArgumentException ex) {
-                JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.invalidSettingsFileDialog.message"));
-            } catch (IOException ex) {
+                ini = Files.readString(fh.toPath(), StandardCharsets.UTF_8);
+            } catch (IOException e) {
                 JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsLoadFailedDialog.message"));
+                return;
+            }
+
+            SettingsManager.FromIniResults results = settingsManager.populateFromIni(ini);
+            if (results.success()) {
+                if (results.versionID() != Version.LATEST.id) {
+                    JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsFileOlderDialog.message"));
+                }
+                if (romHandler != null && results.romName().equals(romHandler.getROMName())) {
+                    JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsFileForOtherGameDialog.message"));
+                }
+                JOptionPane.showMessageDialog(frame,
+                        String.format(bundle.getString("GUI.loadSettings.settingsLoadedDialog.message"), fh.getName()));
+
+            } else {
+                JOptionPane.showMessageDialog(frame, String.format(
+                        bundle.getString("GUI.loadSettings.invalidSettingsFileDialog.message"),
+                        results.exception().getMessage()));
             }
         }
     }

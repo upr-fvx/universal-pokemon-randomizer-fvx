@@ -28,6 +28,10 @@ public class RandomizerCoordinator {
     // both current UIs (the Swing GUI and the CLI),
     // and is essentially stateless.
 
+    // TODO: Account for the checkvalue; put it in preset files and do a warning/prompt if it doesn't match.
+    //  The check can be automatic.
+
+
     public record ReadPresetResults(boolean success, ReadPresetException exception, int versionID,
                                     long seed, boolean raceMode, boolean raceModeLogExists,
                                     SettingsManager settings, String romName) {
@@ -231,7 +235,6 @@ public class RandomizerCoordinator {
     private void maybeSaveLogOrPreset(RandomizeMode mode, String fileName,
                                       ByteArrayOutputStream logBAOS, Exception logException,
                                       SettingsManager settings, long seed, boolean racePreset) {
-        // TODO: account for creating a log while mode == LOAD_PRESET
         LogPresetPromptResults results = ui.promptSaveLogOrPresetFiles(mode == RandomizeMode.CREATE_RACE);
         if (results.createLog) {
             if (logException != null) {

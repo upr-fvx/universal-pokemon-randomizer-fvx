@@ -58,12 +58,12 @@ public class EnumComboBoxManager<E extends Enum<E>> extends SingleElementManager
     }
 
     @Override
-    public void displayValue(E value) {
+    public void setDisplayValue(E value) {
         element.setSelectedItem(valueToDisplay.get(value));
     }
 
     @Override
-    public E getElementValue() {
+    public E getDisplayValue() {
         return displayToValue.get(element.getItemAt(element.getSelectedIndex()));
     }
 

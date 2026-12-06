@@ -14,11 +14,11 @@ public class CheckBoxManager extends SingleElementManager<Boolean, JCheckBox> {
         super(checkBox);
     }
 
-    public void displayValue(Boolean newValue) {
+    public void setDisplayValue(Boolean newValue) {
         element.setSelected(newValue);
     }
 
-    public Boolean getElementValue() {
+    public Boolean getDisplayValue() {
         return element.isSelected();
     }
 

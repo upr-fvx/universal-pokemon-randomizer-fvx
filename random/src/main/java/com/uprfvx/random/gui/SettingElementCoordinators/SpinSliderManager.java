@@ -16,12 +16,12 @@ public class SpinSliderManager extends SingleElementManager<Integer, SpinSlider>
     }
 
     @Override
-    public void displayValue(Integer newValue) {
+    public void setDisplayValue(Integer newValue) {
         element.setValue(newValue);
     }
 
     @Override
-    public Integer getElementValue() {
+    public Integer getDisplayValue() {
         return element.getValue();
     }
 

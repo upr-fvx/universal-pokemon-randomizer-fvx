@@ -71,12 +71,12 @@ public class IntegerEnumComboBoxManager extends SingleElementManager<Integer, JC
     }
 
     @Override
-    public void displayValue(Integer value) {
+    public void setDisplayValue(Integer value) {
         element.setSelectedItem(valueToDisplay.get(value));
     }
 
     @Override
-    public Integer getElementValue() {
+    public Integer getDisplayValue() {
         return displayToValue.get(element.getItemAt(element.getSelectedIndex()));
     }
 

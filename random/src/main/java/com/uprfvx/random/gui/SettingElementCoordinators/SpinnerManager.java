@@ -13,7 +13,7 @@ public class SpinnerManager extends SingleElementManager<Integer, JSpinner> impl
     }
 
     @Override
-    public void displayValue(Integer newValue) {
+    public void setDisplayValue(Integer newValue) {
         element.setValue(newValue);
 
         try {
@@ -25,7 +25,7 @@ public class SpinnerManager extends SingleElementManager<Integer, JSpinner> impl
     }
 
     @Override
-    public Integer getElementValue() {
+    public Integer getDisplayValue() {
         return (Integer) element.getValue();
     }
 

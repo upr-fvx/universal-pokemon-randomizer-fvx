@@ -69,11 +69,11 @@ public abstract class SettingCoordinator<V extends Serializable, U extends UIMan
 
     public void setValue(V newValue) {
         displayedValue = newValue;
-        element.displayValue(newValue);
+        element.setDisplayValue(newValue);
     }
 
     protected void elementValueChanged() {
-        V newValue = element.getElementValue();
+        V newValue = element.getDisplayValue();
         if (!newValue.equals(displayedValue)) {
             manager.set(settingName, newValue);
             displayedValue = newValue;

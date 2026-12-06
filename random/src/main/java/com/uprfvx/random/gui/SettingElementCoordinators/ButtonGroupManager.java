@@ -45,13 +45,13 @@ public class ButtonGroupManager<E extends Enum<E>, J extends AbstractButton>
     }
 
     @Override
-    public void displayValue(E newValue) {
+    public void setDisplayValue(E newValue) {
         lastKnownValue = newValue;
         elements.get(newValue).setSelected(true);
     }
 
     @Override
-    public E getElementValue() {
+    public E getDisplayValue() {
         for (Map.Entry<E, J> element : elements.entrySet()) {
             if(element.getValue().isSelected()) {
                 lastKnownValue = element.getKey();

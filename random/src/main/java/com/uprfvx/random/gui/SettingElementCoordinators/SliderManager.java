@@ -30,12 +30,12 @@ public class SliderManager extends SingleElementManager<Integer, JSlider> implem
     }
 
     @Override
-    public void displayValue(Integer value) {
+    public void setDisplayValue(Integer value) {
         element.setValue(value);
     }
 
     @Override
-    public Integer getElementValue() {
+    public Integer getDisplayValue() {
         return element.getValue();
     }
 }

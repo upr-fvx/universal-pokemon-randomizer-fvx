@@ -23,6 +23,6 @@ public class CheckBoxManager extends SingleElementManager<Boolean, JCheckBox> {
     }
 
     public void addListener(Runnable listener) {
-        element.addChangeListener(_ -> listener.run());
+        element.addItemListener(_ -> listener.run());
     }
 }

@@ -2047,7 +2047,7 @@ public class RandomizerGUI implements RandomizerUI {
                 if (results.versionID() != Version.LATEST.id) {
                     JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsFileOlderDialog.message"));
                 }
-                if (romHandler != null && results.romName().equals(romHandler.getROMName())) {
+                if (romHandler != null && !romHandler.getROMName().equals(results.romName())) {
                     JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsFileForOtherGameDialog.message"));
                 }
                 JOptionPane.showMessageDialog(frame,

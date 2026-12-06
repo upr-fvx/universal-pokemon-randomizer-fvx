@@ -69,6 +69,6 @@ public class EnumComboBoxManager<E extends Enum<E>> extends SingleElementManager
 
     @Override
     public void addListener(Runnable listener) {
-        element.addActionListener(_ -> listener.run());
+        element.addItemListener(_ -> listener.run());
     }
 }

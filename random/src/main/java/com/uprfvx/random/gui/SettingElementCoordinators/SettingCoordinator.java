@@ -68,8 +68,8 @@ public abstract class SettingCoordinator<V extends Serializable, U extends UIMan
     }
 
     public void setValue(V newValue) {
-        element.displayValue(newValue);
         displayedValue = newValue;
+        element.displayValue(newValue);
     }
 
     protected void elementValueChanged() {

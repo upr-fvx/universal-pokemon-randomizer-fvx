@@ -41,13 +41,13 @@ public class ButtonGroupManager<E extends Enum<E>, J extends AbstractButton>
 
     @Override
     public void addListener(Runnable listener) {
-        elements.values().forEach(j -> j.addChangeListener(_ -> listener.run()));
+        elements.values().forEach(j -> j.addItemListener(_ -> listener.run()));
     }
 
     @Override
     public void displayValue(E newValue) {
-        elements.get(newValue).setSelected(true);
         lastKnownValue = newValue;
+        elements.get(newValue).setSelected(true);
     }
 
     @Override

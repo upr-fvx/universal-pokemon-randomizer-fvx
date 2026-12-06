@@ -82,6 +82,6 @@ public class IntegerEnumComboBoxManager extends SingleElementManager<Integer, JC
 
     @Override
     public void addListener(Runnable listener) {
-        element.addActionListener(_ -> listener.run());
+        element.addItemListener(_ -> listener.run());
     }
 }

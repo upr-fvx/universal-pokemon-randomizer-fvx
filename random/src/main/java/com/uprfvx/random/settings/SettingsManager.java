@@ -59,6 +59,7 @@ public class SettingsManager {
     private RomHandler game;
 
     private boolean batchMode = false;
+    private final List<Name> batchSetNames = new ArrayList<>();
 
     //endregion
 
@@ -177,9 +178,9 @@ public class SettingsManager {
         }
 
         state.setValue(newValue);
-        batchMode = true;
 
-        alertListenersToManualChange(settingName); //should this happen in batch mode?
+        batchSetNames.add(settingName);
+        batchMode = true;
     }
 
     /**
@@ -192,6 +193,10 @@ public class SettingsManager {
             return;
 
         settingStates.keySet().forEach(this::valueCorrectCheck);
+        batchSetNames.forEach(this::alertListenersToManualChange);
+        alertListenersToPossibleEnablementChanges(settingStates.keySet());
+
+        batchSetNames.clear();
         batchMode = false;
     }
 

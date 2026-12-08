@@ -751,7 +751,11 @@ public class RandomizerGUI {
         }
 
         try {
-            javax.swing.UIManager.setLookAndFeel(theme.getLaf());
+            if (theme == Theme.SYSTEM) {
+                javax.swing.UIManager.setLookAndFeel(javax.swing.UIManager.getSystemLookAndFeelClassName());
+            } else {
+                javax.swing.UIManager.setLookAndFeel(theme.getLaf());
+            }
             // All new components will use the UIManager's Laf automatically,
             // but the ones that are already present (i.e. GUI class attributes),
             // and are at the root of their component trees,
@@ -762,7 +766,7 @@ public class RandomizerGUI {
             );
             alreadyPresentRootComponents.forEach(SwingUtilities::updateComponentTreeUI);
 
-        } catch (UnsupportedLookAndFeelException ex) {
+        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(RandomizerGUI.class.getName()).log(java.util.logging.Level.SEVERE, null,
                     ex);
         }
@@ -4186,8 +4190,12 @@ public class RandomizerGUI {
             if (launcherInput.equals("please-use-the-launcher")) usedLauncher = true;
             SwingUtilities.invokeLater(() -> {
                 try {
-                    UIManager.setLookAndFeel(Theme.DEFAULT.getLaf());
-                } catch (UnsupportedLookAndFeelException e) {
+                    if (Theme.DEFAULT == Theme.SYSTEM) {
+                        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+                    } else {
+                        UIManager.setLookAndFeel(Theme.DEFAULT.getLaf());
+                    }
+                } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
                     System.err.println("Could not find/use the default Look-and-Feel. " +
                             "The GUI might look weird as a consequence. " +
                             "Please report this bug if you see it.");

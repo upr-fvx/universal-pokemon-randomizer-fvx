@@ -9,11 +9,12 @@ import java.lang.reflect.InvocationTargetException;
 public enum Theme {
     // TODO: package the windows theme into the java runtime image, so it can be used again
 //    WINDOWS("Windows", "com.sun.java.swing.plaf.windows.WindowsLookAndFeel"),
+    SYSTEM("System", UIManager.getSystemLookAndFeelClassName()),
     METAL("Metal", "javax.swing.plaf.metal.MetalLookAndFeel"),
     FLATLAF_LIGHT("FlatLaf (Light)", "com.formdev.flatlaf.FlatLightLaf"),
     FLATLAF_DARK("FlatLaf (Dark)", "com.formdev.flatlaf.FlatDarkLaf");
 
-    public static final Theme DEFAULT = METAL;
+    public static final Theme DEFAULT = SYSTEM;
 
     private final String uiName;
     private final boolean installed;
@@ -37,7 +38,7 @@ public enum Theme {
         }
 
         LookAndFeel laf;
-        if (installed) {
+        if (installed && !uiName.equals("System")) {
             try {
                 laf = (LookAndFeel) Class.forName(className).getConstructor().newInstance();
             } catch (ClassNotFoundException | NoSuchMethodException | InstantiationException | IllegalAccessException |

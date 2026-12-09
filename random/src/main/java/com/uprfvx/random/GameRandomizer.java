@@ -196,7 +196,7 @@ public class GameRandomizer {
             applyRandomizers();
             maybeSetCustomPlayerGraphics();
 
-            results.checkValue = new CheckValueCalculator(romHandler, settings).calculate();
+            results.checkValue = new CheckValueCalculator(romHandler).calculate();
             if (romHandler.shouldWriteCheckValue()) {
                 romHandler.writeCheckValue(results.checkValue);
             }

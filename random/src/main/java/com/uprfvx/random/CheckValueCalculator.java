@@ -14,16 +14,12 @@ import com.uprfvx.romio.romhandlers.RomHandler;
  */
 public class CheckValueCalculator {
 
-    // TODO: refactor away use of settings
-
     private final RomHandler romHandler;
-    private final SettingsManager settings;
 
     private int checkValue;
 
-    public CheckValueCalculator(RomHandler romHandler, SettingsManager settings) {
+    public CheckValueCalculator(RomHandler romHandler) {
         this.romHandler = romHandler;
-        this.settings = settings;
     }
 
     public int calculate() {
@@ -66,11 +62,8 @@ public class CheckValueCalculator {
     }
 
     private void addEncounterInfo() {
-        boolean randomizeWilds = settings.get(Settings.Name.RANDOMIZE_WILD_ENCOUNTERS);
-        boolean changeLevels = !settings.isDefault(Settings.Name.WILD_LEVEL_MODIFIER_PERCENT);
-        boolean useTimeBasedEncounters = !(boolean) settings.get(Settings.Name.WILD_REMOVE_TIME_BASED)
-                || (!randomizeWilds  && changeLevels);
-        for (EncounterArea area : romHandler.getEncounters(useTimeBasedEncounters)) {
+        // when using time of day, all encounters are accounted for
+        for (EncounterArea area : romHandler.getEncounters(true)) {
             for (Encounter e : area) {
                 addToCV(e.getLevel(), e.getSpecies().getNumber());
             }

@@ -453,10 +453,10 @@ public class RandomizerGUI {
         romOpener.setExtraMemoryAvailable(usedLauncher);
 
         haveCheckedCustomNames = false;
-        attemptReadConfig();
         initExplicit();
         initTweaksPanel();
         initFileChooserDirectories();
+        attemptReadConfig();
 
         boolean canWrite = attemptWriteConfig();
         if (!canWrite) {

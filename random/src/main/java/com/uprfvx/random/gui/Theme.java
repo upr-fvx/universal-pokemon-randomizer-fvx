@@ -7,8 +7,6 @@ import javax.swing.*;
 import java.lang.reflect.InvocationTargetException;
 
 public enum Theme {
-    // TODO: package the windows theme into the java runtime image, so it can be used again
-//    WINDOWS("Windows", "com.sun.java.swing.plaf.windows.WindowsLookAndFeel"),
     SYSTEM("System", UIManager.getSystemLookAndFeelClassName()),
     METAL("Metal", "javax.swing.plaf.metal.MetalLookAndFeel"),
     FLATLAF_LIGHT("FlatLaf (Light)", "com.formdev.flatlaf.FlatLightLaf"),

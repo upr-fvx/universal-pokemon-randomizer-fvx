@@ -130,13 +130,13 @@ public class RandomizationLogger {
         return bundle.getString(key);
     }
 
-    public void logResults(PrintStream log, long startTime) {
+    public void logResults(PrintStream log, int checkValue, long startTime) {
         this.log = log;
 
         logHead();
         logTableOfContents();
         logOverview();
-        logSettings();
+        logSettings(checkValue);
         logOptionalSections();
         logStatistics(startTime);
         logDiagnostics();
@@ -318,11 +318,12 @@ public class RandomizationLogger {
         }
     }
 
-    private void logSettings() {
+    private void logSettings(int checkValue) {
         printSectionTitle("settings");
         // redundant print of seed, to guarantee the log file can be read as a preset file
         // even if the bundle is changed/translated
         log.println(SysConstants.SEED_IDENTIFIER + randomSource.getSeed());
+        log.println(SysConstants.CHECK_VALUE_IDENTIFIER + checkValue);
         log.print(settings);
         printSectionSeparator();
     }

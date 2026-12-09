@@ -46,6 +46,7 @@ public class PresetLoadDialog extends JDialog {
     private RomHandler currentROM;
     private SettingsManager settings;
     private long seed;
+    private int checkValue;
     private boolean raceMode;
     private boolean raceModeSavedLog;
     private CustomPlayerGraphics customPlayerGraphics;
@@ -133,6 +134,7 @@ public class PresetLoadDialog extends JDialog {
             RandomizerCoordinator.ReadPresetResults results = rc.readPresetFile(fh);
             if (results.success()) {
                 this.seed = results.seed();
+                this.checkValue = results.checkValue();
                 this.raceMode = results.raceMode();
                 this.raceModeSavedLog = results.raceModeLogExists();
                 this.settings = results.settings();
@@ -150,6 +152,8 @@ public class PresetLoadDialog extends JDialog {
                             bundle.getString("PresetLoadDialog.loadingSeedFileFailed"));
                     case NO_SEED -> JOptionPane.showMessageDialog(this,
                             bundle.getString("PresetLoadDialog.noSeedPresetFile"));
+                    case NO_CHECK_VALUE -> JOptionPane.showMessageDialog(this,
+                            bundle.getString("PresetLoadDialog.noCheckValuePresetFile"));
                     case INVALID_SETTINGS -> JOptionPane.showMessageDialog(this,
                             bundle.getString("PresetLoadDialog.invalidPresetFile"));
                     case WRONG_VERSION -> promptForDifferentRandomizerVersion(results.versionID());
@@ -292,6 +296,10 @@ public class PresetLoadDialog extends JDialog {
 
     public long getSeed() {
         return seed;
+    }
+
+    public int getCheckValue() {
+        return checkValue;
     }
 
     public boolean isRaceMode() {

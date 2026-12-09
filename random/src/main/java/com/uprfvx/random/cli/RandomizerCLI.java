@@ -45,6 +45,7 @@ public class RandomizerCLI implements RandomizerUI {
     private boolean performDirectRandomization(String sourceRomFilePath, String destinationRomFilePath,
                                                RandomizeMode mode,
                                                SettingsManager settings, String romName, Long seed,
+                                               int checkValue,
                                                boolean racePreset, boolean racePresetLogExists,
                                                int batchCount, int batchCountNameOffset,
                                                String cpgName, PlayerCharacterType cpgType,
@@ -94,7 +95,7 @@ public class RandomizerCLI implements RandomizerUI {
             RandomizerCoordinator rc = new RandomizerCoordinator(this);
             rc.randomize(romHandler, filename, saveAsDirectory, false, settings, seed, mode,
                     batchCount, batchCountNameOffset, saveLog, "log",
-                    racePreset, racePresetLogExists);
+                    checkValue, racePreset, racePresetLogExists);
             // TODO: the successful exits need to be explored, does not seem like everything that should returns false
             // this is the only successful exit, everything else will return false at the end of the function
             return true;
@@ -160,6 +161,12 @@ public class RandomizerCLI implements RandomizerUI {
         } else {
             printError("Randomization failed; likely an IO issue.\n" + toStackTraceBlock(e));
         }
+    }
+
+    @Override
+    public void displayCheckValueFailure() {
+        printWarning("Check value mismatch. The generated ROM will not be identical " +
+                "to the one generated alongside the preset file.");
     }
 
     @Override
@@ -247,6 +254,7 @@ public class RandomizerCLI implements RandomizerUI {
         SettingsManager settings;
         String romName;
         Long seed = null;
+        int checkValue = -1;
         boolean racePreset = false;
         boolean racePresetLogExists = false;
 
@@ -352,6 +360,7 @@ public class RandomizerCLI implements RandomizerUI {
             if (results.success()) {
                 mode = RandomizeMode.LOAD_PRESET;
                 seed = results.seed();
+                checkValue = results.checkValue();
                 racePreset = results.raceMode();
                 racePresetLogExists = results.raceModeLogExists();
                 settings = results.settings();
@@ -360,6 +369,7 @@ public class RandomizerCLI implements RandomizerUI {
                 switch (results.exception().getType()) {
                     case IO_ERROR -> usageError("Could not read preset file.");
                     case NO_SEED -> usageError("Preset file contained no seed.");
+                    case NO_CHECK_VALUE -> usageError("Preset file contained no check value.");
                     case INVALID_SETTINGS -> usageError("Preset file contained invalid settings.");
                     case WRONG_VERSION -> {
                         if (results.versionID() < Version.LATEST.id) {
@@ -416,6 +426,7 @@ public class RandomizerCLI implements RandomizerUI {
                 outputRomFilePath,
                 mode,
                 settings, romName, seed,
+                checkValue,
                 racePreset, racePresetLogExists,
                 batchCount, batchCountNameOffset,
                 cpgName, cpgType,

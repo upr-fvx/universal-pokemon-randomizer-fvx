@@ -1810,7 +1810,7 @@ public class RandomizerGUI implements RandomizerUI {
                         brs.getNumberOfRandomizedROMs(), brs.getStartingIndex(),
                         brs.shouldGenerateLogFile(), brs.getLogFileEnding(),
                         // args that don't matter here v
-                        false, false);
+                        0, false, false);
 
                 return null;
             }
@@ -1899,6 +1899,11 @@ public class RandomizerGUI implements RandomizerUI {
                     "GUI.saveROM.saveFailedIONoLogDialog.message",
                     seed);
         }
+    }
+
+    @Override
+    public void displayCheckValueFailure() {
+        JOptionPane.showMessageDialog(mainPanel, bundle.getString("GUI.saveROM.checkValueMismatchDialog.message"));
     }
 
     @Override
@@ -2101,7 +2106,7 @@ public class RandomizerGUI implements RandomizerUI {
                     rc.randomize(rh, saveFile.getAbsolutePath(), saveFile.isDirectory(), true,
                             pld.getSettings(), pld.getSeed(), RandomizeMode.LOAD_PRESET,
                             0, 0, false, "", // <- irrelevant args
-                            pld.isRaceMode(), pld.isRaceModeSavedLog());
+                            pld.getCheckValue(), pld.isRaceMode(), pld.isRaceModeSavedLog());
                     if (rh.getResourceLifetime()!=RomHandler.ResourceLifetime.NONE) {
                         try {
                             rh.closeResources();

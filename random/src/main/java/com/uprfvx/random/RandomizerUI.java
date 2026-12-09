@@ -21,6 +21,8 @@ public interface RandomizerUI {
 
     void displayRandomizationFailure(Exception e, long seed, String fileName);
 
+    void displayCheckValueFailure();
+
     void displayBatchLoggingFailure(Exception logE, long seed, int currentBatch, int batchSize);
 
     void displayBatchLogFileSaveFailure(int currentBatch, int batchSize);

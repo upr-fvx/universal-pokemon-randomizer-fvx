@@ -7,7 +7,14 @@ import com.uprfvx.romio.gamedata.basestats.BaseStats;
 import com.uprfvx.romio.gamedata.basestats.Gen1BaseStats;
 import com.uprfvx.romio.romhandlers.RomHandler;
 
+/**
+ * Calculates a check value for a given RomHandler. It does not cover the entirety of the RomHandler,
+ * but central parts. The purpose of the check value is identifying errors in randomization reliability,
+ * failures to follow the seed.
+ */
 public class CheckValueCalculator {
+
+    // TODO: refactor away use of settings
 
     private final RomHandler romHandler;
     private final SettingsManager settings;
@@ -22,6 +29,8 @@ public class CheckValueCalculator {
     public int calculate() {
 
         checkValue = 0;
+
+        // TODO: add more things to the check value; species types, items, the type table etc.
 
         addSpeciesInfo();
         addTrainerInfo();

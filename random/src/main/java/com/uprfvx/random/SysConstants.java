@@ -49,4 +49,5 @@ public class SysConstants {
     public static final String RACE_MODE_IDENTIFIER = "Race mode!";
     public static final String RACE_MODE_LOG_IDENTIFIER = "Race log created.";
     public static final String SEED_IDENTIFIER = "Random seed: ";
+    public static final String CHECK_VALUE_IDENTIFIER = "Check value: ";
 }

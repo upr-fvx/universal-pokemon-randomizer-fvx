@@ -28,29 +28,25 @@ public class RandomizerCoordinator {
     // both current UIs (the Swing GUI and the CLI),
     // and is essentially stateless.
 
-    // TODO: Account for the checkvalue; put it in preset files and do a warning/prompt if it doesn't match.
-    //  The check can be automatic.
-
-
     public record ReadPresetResults(boolean success, ReadPresetException exception, int versionID,
-                                    long seed, boolean raceMode, boolean raceModeLogExists,
+                                    long seed, int checkValue, boolean raceMode, boolean raceModeLogExists,
                                     SettingsManager settings, String romName) {
 
         private static ReadPresetResults failure(ReadPresetException.Type exceptionType, Exception cause) {
             return new ReadPresetResults(false, new ReadPresetException(exceptionType, cause), 0,
-                    0, false, false, null, null);
+                    0, 0, false, false, null, null);
         }
 
         private static ReadPresetResults versionFailure(int versionID) {
             return new ReadPresetResults(false,
                     new ReadPresetException(ReadPresetException.Type.WRONG_VERSION, null), versionID,
-                    0, false, false, null, null);
+                    0, 0, false, false, null, null);
         }
 
-        private static ReadPresetResults success(long seed, boolean raceMode, boolean raceModeLogExists,
+        private static ReadPresetResults success(long seed, int checkValue, boolean raceMode, boolean raceModeLogExists,
                                                  SettingsManager settings, String romName) {
             return new ReadPresetResults(true, null, 0,
-                    seed, raceMode, raceModeLogExists, settings, romName);
+                    seed, checkValue, raceMode, raceModeLogExists, settings, romName);
         }
     }
 
@@ -65,12 +61,16 @@ public class RandomizerCoordinator {
     public ReadPresetResults readPresetFile(File presetFile) {
         try {
             Long seed = null;
+            Integer checkValue = null;
             boolean raceMode = false;
             boolean raceModeLogExists = false;
             List<String> lines = Files.readAllLines(presetFile.toPath(), StandardCharsets.UTF_8);
             for (String line : lines) {
                 if (line.startsWith(SysConstants.SEED_IDENTIFIER)) {
                     seed = Long.parseLong(line.substring(SysConstants.SEED_IDENTIFIER.length()));
+                }
+                if (line.startsWith(SysConstants.CHECK_VALUE_IDENTIFIER)) {
+                    checkValue = Integer.parseInt(line.substring(SysConstants.CHECK_VALUE_IDENTIFIER.length()));
                 }
                 if (line.equals(SysConstants.RACE_MODE_IDENTIFIER)) {
                     raceMode = true;
@@ -81,6 +81,9 @@ public class RandomizerCoordinator {
             }
             if (seed == null) {
                 return ReadPresetResults.failure(ReadPresetException.Type.NO_SEED, null);
+            }
+            if (checkValue == null) {
+                return ReadPresetResults.failure(ReadPresetException.Type.NO_CHECK_VALUE, null);
             }
             if (raceMode) {
                 seed -= SysConstants.RACE_MODE_SEED_ADDEND;
@@ -99,7 +102,8 @@ public class RandomizerCoordinator {
                 return ReadPresetResults.versionFailure(results.versionID());
             }
 
-            return ReadPresetResults.success(seed, raceMode, raceModeLogExists, settings, results.romName());
+            return ReadPresetResults.success(seed, checkValue, raceMode, raceModeLogExists,
+                    settings, results.romName());
 
         } catch (IOException e) {
             return ReadPresetResults.failure(ReadPresetException.Type.IO_ERROR, e);
@@ -136,6 +140,8 @@ public class RandomizerCoordinator {
      * @param batchSaveLogs If true, batch-randomized games will have logs saved.
      * @param batchLogSuffix The suffix/file extension to use for batch log files.
      *                       Only relevant if {@code batchSaveLogs}==true.
+     * @param expectedCheckValue The expected check value of the ROM when completed.
+     *                           Only relevant if mode == RandomizeMode.LOAD_PRESET.
      * @param racePreset If true, the preset loaded is meant to be part of a race.
      * @param racePresetLogExists If true, the person who created the preset for racing, also saved a log file.
      *                            Only relevant if {@code racePreset}==true.
@@ -147,6 +153,7 @@ public class RandomizerCoordinator {
                           SettingsManager settings, Long seed,
                           RandomizeMode mode,
                           int batchCount, int batchCountNameOffset, boolean batchSaveLogs, String batchLogSuffix,
+                          int expectedCheckValue,
                           boolean racePreset, boolean racePresetLogExists) {
         if (settings.getAssociatedGame() != romHandler) {
             // the reason the game must be associated, is so that the game is included in the settings log
@@ -193,10 +200,15 @@ public class RandomizerCoordinator {
         }
         ui.displayRandomizationEnded();
 
+        if (mode == RandomizeMode.LOAD_PRESET && results.getCheckValue() != expectedCheckValue) {
+            ui.displayCheckValueFailure();
+        }
+
         if (mode == RandomizeMode.NORMAL || mode == RandomizeMode.CREATE_RACE
                 || (mode == RandomizeMode.LOAD_PRESET && !racePreset)) {
             Exception logException = results.wasLogSuccessful() ? null : results.getLogException();
-            maybeSaveLogOrPreset(mode, baseFileName, results.getLogBAOS(), logException, settings, seedToUse, racePreset);
+            maybeSaveLogOrPreset(mode, baseFileName, results.getLogBAOS(), logException, settings, seedToUse,
+                    results.getCheckValue(), racePreset);
         }
 
         ui.displayRandomizationCoordinationDone(mode, batchCount, batchSaveLogs, racePreset, racePresetLogExists);
@@ -234,7 +246,7 @@ public class RandomizerCoordinator {
 
     private void maybeSaveLogOrPreset(RandomizeMode mode, String fileName,
                                       ByteArrayOutputStream logBAOS, Exception logException,
-                                      SettingsManager settings, long seed, boolean racePreset) {
+                                      SettingsManager settings, long seed, int checkValue, boolean racePreset) {
         LogPresetPromptResults results = ui.promptSaveLogOrPresetFiles(mode == RandomizeMode.CREATE_RACE);
         if (results.createLog) {
             if (logException != null) {
@@ -248,7 +260,7 @@ public class RandomizerCoordinator {
         }
         if (results.createPreset) {
             try {
-                savePresetFile(fileName, settings, seed, racePreset, results.createLog);
+                savePresetFile(fileName, settings, seed, checkValue, racePreset, results.createLog);
             } catch (IOException e) {
                 ui.displayPresetFileSaveFailure();
             }
@@ -264,7 +276,7 @@ public class RandomizerCoordinator {
         fos.close();
     }
 
-    private void savePresetFile(String filename, SettingsManager settings, long seed,
+    private void savePresetFile(String filename, SettingsManager settings, long seed, int checkValue,
                                 boolean raceMode, boolean raceLogCreated)
             throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -279,6 +291,7 @@ public class RandomizerCoordinator {
             }
         }
         ps.println(SysConstants.SEED_IDENTIFIER + seed);
+        ps.println(SysConstants.CHECK_VALUE_IDENTIFIER + checkValue);
         ps.println(settings.toString());
 
         try (FileOutputStream fos = new FileOutputStream(filename + ".preset")) {

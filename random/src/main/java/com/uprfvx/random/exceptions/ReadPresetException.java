@@ -3,7 +3,7 @@ package com.uprfvx.random.exceptions;
 public class ReadPresetException extends RuntimeException {
 
     public enum Type {
-        IO_ERROR, NO_SEED, INVALID_SETTINGS, WRONG_VERSION
+        IO_ERROR, NO_SEED, NO_CHECK_VALUE, INVALID_SETTINGS, WRONG_VERSION
     }
 
     private final Type type;

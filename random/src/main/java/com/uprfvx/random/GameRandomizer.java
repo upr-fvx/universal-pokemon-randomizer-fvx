@@ -206,7 +206,7 @@ public class GameRandomizer {
             try {
                 results.logBAOS = new ByteArrayOutputStream();
                 PrintStream log = new PrintStream(results.logBAOS, false, StandardCharsets.UTF_8);
-                logger.logResults(log, startTime);
+                logger.logResults(log, results.checkValue, startTime);
             } catch (Exception e) {
                 results.logE = e;
             }

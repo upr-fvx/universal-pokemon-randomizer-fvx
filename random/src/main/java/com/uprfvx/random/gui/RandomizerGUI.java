@@ -28,7 +28,6 @@ import com.uprfvx.random.customnames.CustomNamesSet;
 import com.uprfvx.random.customnames.OldCustomNamesImporter;
 import com.uprfvx.random.exceptions.RandomizationException;
 import com.uprfvx.random.gui.SettingElementCoordinators.*;
-import com.uprfvx.random.settings.Settings;
 import com.uprfvx.random.settings.Settings.*;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.random.settings.definitions.SpeciesIndexSettingDefinition;
@@ -2738,8 +2737,8 @@ public class RandomizerGUI implements RandomizerUI {
 
         settingsManager.resetAll();
 
-        // TODO: look at these labels closer
-        tpCalculatedFullyEvolvedLvlLabel.setText(String.format(bundle.getString("GUI.foeTab.trainersPanel.calculatedFullyEvolvedLvlLabel.text"), "--"));
+        tpCalculatedFullyEvolvedLvlLabel.setText(String.format(
+                bundle.getString("GUI.foeTab.trainersPanel.calculatedFullyEvolvedLvlLabel.text"), "--"));
         spalPartiallyImplementedLabel.setVisible(false);
     }
 

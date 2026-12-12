@@ -14,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RandomizerCLITest {
 
+    // Note: All the non-failing tests using preset files will give a check value warning.
+    //       This is unavoidable the way the Randomizer changes all the time,
+    //       and the check value very unpredictably with it.
+
     static final String SOURCE_PATH = System.getProperty("romsPath") + "/Gold (U).gbc";
 
     static final String OUT_DIR_PATH = "build/test-results/cli";

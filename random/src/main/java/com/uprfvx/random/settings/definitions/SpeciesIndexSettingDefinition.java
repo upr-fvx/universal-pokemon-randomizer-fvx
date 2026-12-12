@@ -2,7 +2,7 @@ package com.uprfvx.random.settings.definitions;
 
 import com.uprfvx.random.settings.Settings;
 import com.uprfvx.random.settings.restrictions.SettingRestriction;
-import com.uprfvx.romio.constants.Gen7Constants;
+import com.uprfvx.romio.constants.SpeciesIDs;
 import com.uprfvx.romio.gamedata.Species;
 import com.uprfvx.romio.romhandlers.RomHandler;
 import miscutils.Pair;
@@ -20,8 +20,9 @@ import java.util.function.Predicate;
 public class SpeciesIndexSettingDefinition extends NumericSettingDefinition<Integer> {
 
     public static final int RANDOM_SPECIES = 0;
-    private static final int HIGHEST_SPECIES_INDEX = Gen7Constants.getPokemonCount(Gen7Constants.Type_USUM) +
-            Gen7Constants.getFormeCount(Gen7Constants.Type_USUM); //This is clunky and possibly inaccurate. TODO: fix.
+    // The value below is somewhat arbitrary, it just happens that rockruff's forme is the highest index one,
+    // with the games supported. If a later game is added, or a forme refactor rolls around, it will have to change.
+    private static final int HIGHEST_SPECIES_INDEX = SpeciesIDs.USUMFormes.rockruffCosmetic1;
 
     public static class Builder<B extends Builder<B>> extends NumericSettingDefinition.Builder<B, Integer> {
 

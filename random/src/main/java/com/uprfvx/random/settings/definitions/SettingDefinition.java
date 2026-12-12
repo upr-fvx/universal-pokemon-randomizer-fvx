@@ -110,10 +110,12 @@ public abstract class SettingDefinition<V extends Serializable> {
      * Creates a new SettingDefinition.
      * @param name The setting's name.
      * @param category The category the setting falls under.
-     * @param defaultValue
-     * @param prerequisite
-     * @param supported
-     * @param variableDefaultValue
+     * @param defaultValue The default value for this setting.
+     * @param prerequisite Describes what states other settings must have, for this setting to be enabled. May be null.
+     * @param supported If it returns true for a RomHandler, this setting is supported.
+     * @param variableDefaultValue A function for a custom "default value" depending on the RomHandler.
+     *                             It may return null, meaning "use the standard default value".
+     *                             The function itself may also be null.
      * @param valueRestrictions
      * @param hasValueSupportRestrictions
      */

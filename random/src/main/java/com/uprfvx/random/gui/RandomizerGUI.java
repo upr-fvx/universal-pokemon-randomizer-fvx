@@ -1777,8 +1777,6 @@ public class RandomizerGUI implements RandomizerUI {
             JOptionPane.showMessageDialog(frame, bundle.getString("GUI.batchRandomization.requirementsDialog.message"));
             return;
         }
-        // TODO: is there any reason to prevent race mode without trainer/wild randomization?
-        //  It probably was due to the checksum depending on that, but is the checksum even used any more?
 
         String fileName;
         boolean saveAsDirectory;
@@ -2033,7 +2031,6 @@ public class RandomizerGUI implements RandomizerUI {
     }
 
     private void loadSettings() {
-        // TODO: test
         settingsOpenChooser.setSelectedFile(null);
         int returnVal = settingsOpenChooser.showOpenDialog(frame);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
@@ -2861,56 +2858,10 @@ public class RandomizerGUI implements RandomizerUI {
     private void romLoaded() {
 
         try {
-            setRomNameLabel();
-            romCodeLabel.setText(romHandler.getROMCode());
-            romSupportLabel.setText(bundle.getString("GUI.header.romInformationPanel.supportPrefix.text") + " "
-                    + this.romHandler.getSupportLevel());
-
-            if (!romHandler.isRomValid(null)) {
-                romNameLabel.setForeground(Color.RED);
-                romCodeLabel.setForeground(Color.RED);
-                romSupportLabel.setForeground(Color.RED);
-                romSupportLabel.setText("<html>" + bundle.getString("GUI.header.romInformationPanel.supportPrefix.text") + " <b>Unofficial ROM</b>");
-                showInvalidRomPopup();
-            } else {
-                romNameLabel.setForeground(Color.BLACK);
-                romCodeLabel.setForeground(Color.BLACK);
-                romSupportLabel.setForeground(Color.BLACK);
-            }
-
-            infoLabel.setText(bundle.getString("GUI.infoTab.infoLabel.saveROM.text"));
-
-            enableSettingsEditing();
-            raceModeCheckBox.setEnabled(true);
-            randomizeSaveButton.setEnabled(true);
+            romLoadedUpdateMiscGUI();
 
             settingsManager.unassociateGame();
             settingsManager.associateGame(romHandler);
-
-            // TODO: clean up
-
-            // Graphics
-            boolean ppalPartialSupport = romHandler.pokemonPaletteSupportIsPartial();
-            spalPartiallyImplementedLabel.setVisible(ppalPartialSupport);
-
-            boolean cpgSupport = romHandler.hasCustomPlayerGraphicsSupport();
-            cpgUnchangedRadioButton.setVisible(cpgSupport);
-            cpgUnchangedRadioButton.setEnabled(cpgSupport);
-            cpgUnchangedRadioButton.setSelected(true);
-            cpgCustomRadioButton.setVisible(cpgSupport);
-            cpgCustomRadioButton.setEnabled(cpgSupport);
-            cpgSelection.setVisible(cpgSupport);
-            if (cpgSupport) {
-                cpgSelection.fillComboBox(romHandler);
-            }
-            boolean cpgReplaceChoiceSupport = cpgSupport && romHandler.hasMultiplePlayerCharacters();
-            cpgSelection.setReplaceChoiceVisible(cpgReplaceChoiceSupport);
-
-            applyGameUpdateMenuItem.setVisible(romHandler.generationOfPokemon() >= 6);
-
-            removeGameUpdateMenuItem.setVisible(romHandler.hasGameUpdateLoaded());
-
-            gameMascotLabel.setIcon(makeMascotIcon());
 
             if (romHandler.getResourceLifetime() == RomHandler.ResourceLifetime.LOAD_ONLY) {
                 romHandler.closeResources();
@@ -2921,6 +2872,58 @@ public class RandomizerGUI implements RandomizerUI {
             unloadRomHandler();
             initialState();
         }
+    }
+
+    /**
+     * Updates various GUI elements to match the newly loaded ROM (and that a ROM is loaded at all).
+     * These elements are not associated with any settings. Those GUI elements are automatically updated,
+     * see {@link #associateSettingControls()}.
+     */
+    private void romLoadedUpdateMiscGUI() {
+        setRomNameLabel();
+        romCodeLabel.setText(romHandler.getROMCode());
+        romSupportLabel.setText(bundle.getString("GUI.header.romInformationPanel.supportPrefix.text") + " "
+                + this.romHandler.getSupportLevel());
+
+        if (!romHandler.isRomValid(null)) {
+            romNameLabel.setForeground(Color.RED);
+            romCodeLabel.setForeground(Color.RED);
+            romSupportLabel.setForeground(Color.RED);
+            romSupportLabel.setText("<html>" + bundle.getString("GUI.header.romInformationPanel.supportPrefix.text") + " <b>Unofficial ROM</b>");
+            showInvalidRomPopup();
+        } else {
+            romNameLabel.setForeground(Color.BLACK);
+            romCodeLabel.setForeground(Color.BLACK);
+            romSupportLabel.setForeground(Color.BLACK);
+        }
+
+        infoLabel.setText(bundle.getString("GUI.infoTab.infoLabel.saveROM.text"));
+
+        enableSettingsEditing();
+        raceModeCheckBox.setEnabled(true);
+        randomizeSaveButton.setEnabled(true);
+
+        boolean ppalPartialSupport = romHandler.pokemonPaletteSupportIsPartial();
+        spalPartiallyImplementedLabel.setVisible(ppalPartialSupport);
+
+        boolean cpgSupport = romHandler.hasCustomPlayerGraphicsSupport();
+        cpgUnchangedRadioButton.setVisible(cpgSupport);
+        cpgUnchangedRadioButton.setEnabled(cpgSupport);
+        cpgUnchangedRadioButton.setSelected(true);
+        cpgCustomRadioButton.setVisible(cpgSupport);
+        cpgCustomRadioButton.setEnabled(cpgSupport);
+        cpgSelection.setVisible(cpgSupport);
+        if (cpgSupport) {
+            cpgSelection.fillComboBox(romHandler);
+        }
+        boolean cpgReplaceChoiceSupport = cpgSupport && romHandler.hasMultiplePlayerCharacters();
+        cpgSelection.setReplaceChoiceVisible(cpgReplaceChoiceSupport);
+
+        applyGameUpdateMenuItem.setVisible(romHandler.generationOfPokemon() >= 6);
+
+        removeGameUpdateMenuItem.setVisible(romHandler.hasGameUpdateLoaded());
+
+        gameMascotLabel.setIcon(makeMascotIcon());
     }
 
     private void setRomNameLabel() {

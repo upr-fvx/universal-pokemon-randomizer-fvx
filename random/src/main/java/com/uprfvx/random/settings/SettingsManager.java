@@ -1,10 +1,6 @@
 package com.uprfvx.random.settings;
 
 /*----------------------------------------------------------------------------*/
-/*--  Settings.java - encapsulates a configuration of settings used by the  --*/
-/*--                  randomizer to determine how to randomize the          --*/
-/*--                  target game.                                          --*/
-/*--                                                                        --*/
 /*--  Part of "Universal Pokemon Randomizer ZX" by the UPR-ZX team          --*/
 /*--  Originally part of "Universal Pokemon Randomizer" by Dabomstew        --*/
 /*--  Pokemon and any associated names and the like are                     --*/
@@ -43,6 +39,10 @@ import static com.uprfvx.random.settings.Settings.ALL_SETTINGS;
 import static com.uprfvx.random.settings.Settings.Name;
 import com.uprfvx.random.settings.Settings.Category;
 
+/**
+ * Encapsulates a configuration of settings used by the Randomizer
+ * to determine how to randomize the target game.
+ */
 public class SettingsManager {
 
     //region private fields

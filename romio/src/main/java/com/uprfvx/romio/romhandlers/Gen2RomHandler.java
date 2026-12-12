@@ -1331,7 +1331,7 @@ public class Gen2RomHandler extends AbstractGBCRomHandler {
     @Override
     public boolean canAddHeldItemsToRegularTrainers() {
         // there should be enough space in the trainer data bank for the international Crystal versions,
-        // but the randomizer needs better space allocation methods to use it
+        // but the Randomizer needs better space allocation methods to use it
         return romEntry.isNonJapanese() && !romEntry.isCrystal();
     }
 
@@ -1830,7 +1830,7 @@ public class Gen2RomHandler extends AbstractGBCRomHandler {
     private int lengthOfDialogueOptionAt(int offset) {
         if (rom[offset] != Gen2Constants.dialogueOptionInitByte) {
             throw new IllegalArgumentException("There is either no dialogue option at " + offset +
-                    ", or it is in a format not supported by the randomizer.");
+                    ", or it is in a format not supported by the Randomizer.");
         }
         int numberOfOptions = rom[offset + 1];
         int length = 2;

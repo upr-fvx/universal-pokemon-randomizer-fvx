@@ -28,7 +28,7 @@ If you want to contribute something to the codebase, we recommended to create an
 
 If you are adding a new setting, make sure you follow the new setting checklist in the root folder of the repository.
 
-### What is a good fit for the randomizer?
+### What is a good fit for the Randomizer?
 
 In general, the UPR should have settings as universal as possible. This means that an idea preferably should work in as many games as possible, and also that it is something that many people will find useful/fun. If the setting is very niche, it will mostly just bloat the GUI. FVX is more laissez-faire than other forks, but still follows this general design guideline.
 
@@ -40,4 +40,4 @@ If you encounter something that seems to be a bug, submit an issue using the `Bu
 
 # Other problems
 
-If you have problems using the randomizer, it could be because of some problem with Java or your operating system. **If you have problems with starting the randomizer specifically, [read this page first before creating an issue.](https://upr-fvx.github.io/universal-pokemon-randomizer-fvx/wikipages/about_java.html)** If that page does not solve your problem, submit an issue using the `Need Help` issue template.
+If you have problems using the Randomizer, it could be because of some problem with Java or your operating system. **If you have problems with starting the Randomizer specifically, [read this page first before creating an issue.](https://upr-fvx.github.io/universal-pokemon-randomizer-fvx/wikipages/about_java.html)** If that page does not solve your problem, submit an issue using the `Need Help` issue template.

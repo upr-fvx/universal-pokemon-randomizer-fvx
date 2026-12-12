@@ -115,7 +115,7 @@ public abstract class AbstractGBRomHandler extends AbstractRomHandler {
             return true;
         } catch (IOException ex) {
             if (ex.getMessage().contains("Access is denied")) {
-                throw new CannotWriteToLocationException("The randomizer cannot write to this location: " + filename);
+                throw new CannotWriteToLocationException("The Randomizer cannot write to this location: " + filename);
             }
             return false;
         }

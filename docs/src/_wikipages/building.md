@@ -2,7 +2,7 @@
 name: Building the Universal Pokémon Randomizer FVX
 ---
 
-This page is to help aspiring developers learn how to build the Randomizer; if you're not interested in development, please download an official release from our [release page](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx/releases) instead. Versions of the randomizer built via the steps on this page will **not** be officially supported!
+This page is to help aspiring developers learn how to build the Randomizer; if you're not interested in development, please download an official release from our [release page](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx/releases) instead. Versions of the Randomizer built via the steps on this page will **not** be officially supported!
 
 ## General info
 
@@ -13,7 +13,7 @@ The Universal Pokémon Randomizer FVX is written in Java 25 using IntelliJ IDEA.
 The main developers of this Randomizer use IntelliJ IDEA to develop, build, and test the Randomizer. Other Java IDEs may or may not work (they will probably not include the right GUI editor), but IDEA is the only one that works for sure. The following steps assume you're using IDEA:
 
 1. Download and install [IntelliJ IDEA](https://www.jetbrains.com/idea/). The free Community version is fine.
-2. Clone the randomizer's source code to your machine like so (if you are unfamiliar with Git, we recommend [the first 3 chapters of the Git book](https://git-scm.com/book/en/v2)):
+2. Clone the Randomizer's source code to your machine like so (if you are unfamiliar with Git, we recommend [the first 3 chapters of the Git book](https://git-scm.com/book/en/v2)):
 ```
 git clone https://github.com/upr-fvx/universal-pokemon-randomizer-fvx.git
 ```
@@ -26,7 +26,7 @@ git clone https://github.com/upr-fvx/universal-pokemon-randomizer-fvx.git
 ### Building and launching the Randomizer (quick)
 Assuming you followed all steps in the previous section, you should see the elephantine Gradle icon ![Gradle icon]({{ site.baseurl }}/assets/images/wikipages/building/gradle_icon.png) near the top-right corner of IntelliJ. [Click on the icon, and navigate to "universal-pokemon-randomizer-fvx → Tasks → launch"]({{ site.baseurl }}/assets/images/wikipages/building/gradle_launch.png). There should be a `launch` task next to a cog icon. Double-clicking that will build all code and run the Randomizer if the build is successful. 
 
-Congrats, you've now built the randomizer!
+Congrats, you've now built the Randomizer!
 
 ## Building, launching, testing and releasing the Randomizer
 

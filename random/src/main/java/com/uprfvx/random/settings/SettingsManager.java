@@ -960,7 +960,7 @@ public class SettingsManager {
             throw new UnsupportedOperationException("The settings file is too old to update and cannot be loaded.");
         }
         if (version > VERSION) {
-            throw new UnsupportedOperationException("Cannot read settings from a newer version of the randomizer.");
+            throw new UnsupportedOperationException("Cannot read settings from a newer version of the Randomizer.");
         }
         nread = in.read(lengthBytes);
         if (nread < 4) {

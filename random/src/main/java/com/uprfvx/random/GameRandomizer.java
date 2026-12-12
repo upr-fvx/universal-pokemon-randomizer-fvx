@@ -253,7 +253,7 @@ public class GameRandomizer {
 
     private void maybeSetCustomPlayerGraphics() {
         // This setting/feature sticks out for being atypical,
-        // versus the rest of the randomizer.....
+        // versus the rest of the Randomizer.....
         // But if we consider the GameRandomizer to be
         // "the thing that does all the changes to the ROM, chosen through the UI",
         // then it makes sense that this should be here.

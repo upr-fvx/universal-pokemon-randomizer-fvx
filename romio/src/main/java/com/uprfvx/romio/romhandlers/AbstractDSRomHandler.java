@@ -92,7 +92,7 @@ public abstract class AbstractDSRomHandler extends AbstractRomHandler {
             baseRom.saveTo(filename);
         } catch (IOException e) {
             if (e.getMessage().contains("Access is denied")) {
-                throw new CannotWriteToLocationException("The randomizer cannot write to this location: " + filename);
+                throw new CannotWriteToLocationException("The Randomizer cannot write to this location: " + filename);
             } else {
                 throw new RomIOException(e);
             }

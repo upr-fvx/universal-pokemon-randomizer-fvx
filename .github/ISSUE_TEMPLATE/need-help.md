@@ -1,6 +1,6 @@
 ---
 name: Need Help
-about: If you need help with something other than launching the randomizer. For help
+about: If you need help with something other than launching the Randomizer. For help
   with the launcher, please see https://github.com/Ajarmar/universal-pokemon-randomizer-zx/issues/221.
 title: "[Help] "
 labels: ''

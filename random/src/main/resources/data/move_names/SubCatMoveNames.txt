@@ -1,7 +1,7 @@
 Extra words used for context-aware move name randomization.
 
 These subcategories and flags are NOT MoveCategory enums.
-They are read by the randomizer's own parser and used for
+They are read by the Randomizer's own parser and used for
 context-aware naming based on a move's mechanical properties.
 
 # Status subcategory words

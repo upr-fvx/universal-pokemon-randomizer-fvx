@@ -64,7 +64,7 @@ public abstract class AbstractGBCRomHandler extends AbstractGBRomHandler {
     }
 
     /**
-     * Frees the unused space at the end of some banks, so the randomizer knows to use it.
+     * Frees the unused space at the end of some banks, so the Randomizer knows to use it.
      */
     protected void freeUnusedSpaceAtEndOfBanks() {
         for (Map.Entry<Integer, Integer> margin : getRomEntry().getBankEndFreeSpaceMargins().entrySet()) {
@@ -80,8 +80,8 @@ public abstract class AbstractGBCRomHandler extends AbstractGBRomHandler {
                 // TODO: what is a good way to log this?
                 System.out.printf(
                         "Bank 0x%2x was expected to be empty, but is not.\n" +
-                        "This is a sign of a modified ROM which is not supported by the randomizer.\n" +
-                        "The randomizer will handle it as well as it can, but be aware of the risk of\n" +
+                        "This is a sign of a modified ROM which is not supported by the Randomizer.\n" +
+                        "The Randomizer will handle it as well as it can, but be aware of the risk of\n" +
                         "the output being corrupted, or otherwise non-functional.",
                         bank);
                 freeUnusedSpaceAtEndOfBank(bank, 0x100); // arbitrary large amount

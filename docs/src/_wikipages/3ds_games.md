@@ -7,7 +7,7 @@ Owing to work done for the Universal Pokemon Randomizer ZX, UPR FVX supports ran
 
 ## Dumping your games from your 3DS
 
-If you have a 3DS running custom firmware (CFW), you can dump your Pokemon games and game updates yourself for use with the randomizer. Depending on whether you own your games physically or digitally, you can follow the following guides from the Citra wiki to dump your games:
+If you have a 3DS running custom firmware (CFW), you can dump your Pokemon games and game updates yourself for use with the Randomizer. Depending on whether you own your games physically or digitally, you can follow the following guides from the Citra wiki to dump your games:
 
 * [Dumping Game Cartridges](https://citra-emulator.com/wiki/dumping-game-cartridges/)
 * [Dumping Installed Titles](https://citra-emulator.com/wiki/dumping-installed-titles/)

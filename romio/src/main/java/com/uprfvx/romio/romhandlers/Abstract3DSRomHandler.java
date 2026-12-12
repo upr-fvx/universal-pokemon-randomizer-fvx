@@ -88,7 +88,7 @@ public abstract class Abstract3DSRomHandler extends AbstractRomHandler {
 			baseRom.saveAsNCCH(filename, getGameAcronym(), seed);
 		} catch (IOException | NoSuchAlgorithmException e) {
 			if (e.getMessage().contains("Access is denied")) {
-				throw new CannotWriteToLocationException("The randomizer cannot write to this location: " + filename);
+				throw new CannotWriteToLocationException("The Randomizer cannot write to this location: " + filename);
 			} else {
 				throw new RomIOException(e);
 			}

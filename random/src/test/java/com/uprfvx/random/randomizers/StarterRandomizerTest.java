@@ -221,7 +221,7 @@ public class StarterRandomizerTest extends RandomizerTest {
 
     private void typeTriangleCheckInner(List<Species> starters) {
         // Checks only for type triangles going in the same direction as the vanilla starter's triangle
-        // (or technically, how the vanilla starters are read by the randomizer),
+        // (or technically, how the vanilla starters are read by the Randomizer),
         // since triangles in the other direction might mess up rival effectiveness
         assertTrue(isSuperEffectiveAgainst(starters.get(1), starters.get(0)));
         assertTrue(isSuperEffectiveAgainst(starters.get(2), starters.get(1)));

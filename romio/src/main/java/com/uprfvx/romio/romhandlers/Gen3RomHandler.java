@@ -524,7 +524,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 
         // In these games, the alternate formes of Deoxys have hardcoded stats that are used 99% of the time;
         // the only times these hardcoded stats are ignored are during Link Battles. Since not many people
-        // are using the randomizer to battle against others, let's just always use these stats.
+        // are using the Randomizer to battle against others, let's just always use these stats.
         if (romEntry.getRomType() == Gen3Constants.RomType_FRLG || romEntry.getRomType() == Gen3Constants.RomType_Em) {
             String deoxysStatPrefix = romEntry.getStringValue("DeoxysStatPrefix");
             int offset = find(deoxysStatPrefix);

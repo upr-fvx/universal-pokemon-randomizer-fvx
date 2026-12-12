@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 import static com.uprfvx.random.settings.SettingUtils.*;
 
 /**
- * A class containing EVERY setting supported by the randomizer. Settings are defined here,
+ * A class containing EVERY setting supported by the Randomizer. Settings are defined here,
  * including their names, possible values, and relations to each other and the {@link RomHandler}/loaded game.
  * <br><br>
  * A setting has a name, a category, and then a number of states. Which states are possible depends on
@@ -83,7 +83,7 @@ public class Settings {
     //This allows loading it with the correct data type so SettingsUpdater can convert it to the new setting(s).
 
     /**
-     * Enumerates every setting used in the randomizer.
+     * Enumerates every setting used in the Randomizer.
      */
     public enum Name {
         //Note: Names may be rearranged without issue, but after release they should not be changed or removed from this list.

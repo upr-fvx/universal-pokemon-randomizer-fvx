@@ -32,7 +32,7 @@ public class RomHandlerTypeTest extends RomHandlerTest {
     public void typeTableIdenticalToHardCoded(String romName) {
         // This test might seem silly; why have both hard coded TypeTables and read them from the ROM,
         // when we expect them to be identical? We do that because they might *not* be equal in ROM hacks,
-        // and eventually ROM hack support is something we want in the randomizer.
+        // and eventually ROM hack support is something we want in the Randomizer.
         // Thus, this test is JUST for the vanilla games, to check the TypeTable reading works.
         loadROM(romName);
         TypeTable hardCoded = getHardCodedTypeTable(romHandler.generationOfPokemon());

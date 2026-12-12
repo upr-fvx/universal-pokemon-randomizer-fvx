@@ -677,10 +677,13 @@ public class SettingsStringConverter {
 
 
         // Bytes 58--60: Starter BST limits
-        // TODO: what is even up with these (ask stella)
-        loadPackedBytePair(m, d, 58, 59, 0x0F, 8, Settings.Name.STARTERS_BST_MINIMUM);
-        loadPackedBytePair(m, d, 58, 60, 0xF0, 4, Settings.Name.STARTERS_BST_MAXIMUM);
-
+        // The starter BST range was written across 3 bytes. The min and max numbers were allowed 12 bits each.
+        // (58 0--3) held the high bits of "BST minimum".
+        // (58 4--7) held the high bits of "BST maximum".
+        // (59 0--7) held the low bits of "BST minimum".
+        // (60 0--7) held the low bits of "BST maximum".
+        m.set(Settings.Name.STARTERS_BST_MINIMUM, ((d[58] & 0x0F) << 8) + d[59]);
+        m.set(Settings.Name.STARTERS_BST_MAXIMUM, ((d[59] & 0xF0) << 4) + d[60]);
 
         // Byte 61: Trainer type diversity and better movesets
         loadBoolean(m, d, 61, 0, Settings.Name.TRAINERS_BOSSES_USE_DIVERSE_TYPES);
@@ -831,16 +834,6 @@ public class SettingsStringConverter {
      */
     private void loadByte(SettingsManager manager, byte[] data, int byteNum, Settings.Name name, int shift) {
         manager.batchSet(name, data[byteNum] + shift);
-    }
-
-    /**
-     * Loads a value whose high bits are packed into one byte and whose low byte
-     * is stored separately.
-     */
-    private void loadPackedBytePair(SettingsManager manager, byte[] data, int highByteNum, int lowByteNum,
-                                    int highMask, int highShift, Settings.Name name) {
-        int value = ((data[highByteNum] & highMask) << highShift) | (data[lowByteNum] & 0xFF);
-        manager.batchSet(name, value);
     }
 
     /**

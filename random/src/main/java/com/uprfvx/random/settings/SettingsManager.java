@@ -25,9 +25,9 @@ package com.uprfvx.random.settings;
 import com.uprfvx.random.Version;
 import com.uprfvx.random.settings.definitions.NumericSettingDefinition;
 import com.uprfvx.random.settings.definitions.SettingDefinition;
+import com.uprfvx.random.settings.settingstring.SettingsStringConverter;
 import com.uprfvx.random.settings.settingstring.SettingsStringUpdater;
 import com.uprfvx.romio.romhandlers.*;
-import filefunctions.FileFunctions;
 
 import java.io.*;
 import java.nio.ByteBuffer;
@@ -38,6 +38,7 @@ import java.util.stream.Stream;
 import static com.uprfvx.random.settings.Settings.ALL_SETTINGS;
 import static com.uprfvx.random.settings.Settings.Name;
 import com.uprfvx.random.settings.Settings.Category;
+import filefunctions.FileFunctions;
 
 /**
  * Encapsulates a configuration of settings used by the Randomizer
@@ -562,19 +563,19 @@ public class SettingsManager {
     }
 
     /**
-     * The results of {@link #populateFromIni(String)}.
+     * The results of {@link #populateFromIni(String)} or {@link #populateFromSettingsString(String)}.
      * @param success Whether populating succeeded or not. If false, most of the other attributes are irrelevant.
      * @param exception The exception causing failure.
      * @param versionID The {@link Version} ID of the loaded ini.
      * @param romName The name of the ROM the loaded ini was created for;
      *                null if not created for any particular game.
      */
-    public record FromIniResults(boolean success, Exception exception, int versionID, String romName) {
-        private static FromIniResults failure(Exception e) {
-            return new FromIniResults(false, e,0, null);
+    public record PopulateResults(boolean success, Exception exception, int versionID, String romName) {
+        private static PopulateResults failure(Exception e) {
+            return new PopulateResults(false, e,0, null);
         }
-        private static FromIniResults success(int versionID, String romName) {
-            return new FromIniResults(true, null, versionID,
+        private static PopulateResults success(int versionID, String romName) {
+            return new PopulateResults(true, null, versionID,
                     romName.equals("NONE") ? null : romName);
         }
     }
@@ -582,10 +583,10 @@ public class SettingsManager {
     /**
      * Resets all settings to default, then reads a String ini format output by {@link #toString()},
      * and repopulates the setting states accordingly.<br>
-     * @return a {@link FromIniResults}.
+     * @return a {@link PopulateResults}.
      * @throws IllegalArgumentException in case the format is incorrect.
      */
-    public FromIniResults populateFromIni(String ini) {
+    public PopulateResults populateFromIni(String ini) {
         try {
             SettingsIniEntry entry = SettingsIniEntry.readFromString(ini);
 
@@ -599,9 +600,9 @@ public class SettingsManager {
             new SettingsUpdater().update(this, entry.getVersionID());
             batchFinalize();
 
-            return FromIniResults.success(entry.getVersionID(), entry.getROMName());
+            return PopulateResults.success(entry.getVersionID(), entry.getROMName());
         } catch (IllegalArgumentException e) {
-            return FromIniResults.failure(e);
+            return PopulateResults.failure(e);
         }
     }
 
@@ -611,6 +612,36 @@ public class SettingsManager {
     @Override
     public String toString() {
         return SettingsIniEntry.createString(this, game);
+    }
+
+    /**
+     * Resets all settings to default, then reads a "settings string",
+     * and repopulates the setting states accordingly.<br>
+     * The "settings string" is a legacy format for settings,
+     * replaced since FVX v1.7.0. This allows for still loading
+     * old settings strings - made in earlier versions.
+     * @param settingsString A settings string, with the first 3 characters being the version id.
+     * @return a {@link PopulateResults}.
+     */
+    public PopulateResults populateFromSettingsString(String settingsString) {
+        try {
+            int version = Integer.parseInt(settingsString.substring(0, 3));
+            String withoutVersion = settingsString.substring(3);
+
+            String finalSettingsString = new SettingsStringUpdater().update(version, withoutVersion);
+
+            SettingsStringConverter converter = new SettingsStringConverter();
+            converter.convertAndPopulate(this, finalSettingsString);
+            String romName = converter.getROMName(finalSettingsString);
+
+            new SettingsUpdater().update(this, Version.FVX_1_7_0.id);
+
+            batchFinalize();
+
+            return PopulateResults.success(version, romName);
+        } catch (Exception e) {
+            return PopulateResults.failure(e);
+        }
     }
 
     //endregion
@@ -939,16 +970,9 @@ public class SettingsManager {
 
     private String romName;
 
-    public void writeToFileFormat(FileOutputStream out) throws IOException {
-        byte[] settings = toStringWithoutVersion().getBytes(StandardCharsets.UTF_8);
-        ByteBuffer buf = ByteBuffer.allocate(settings.length + 8);
-        buf.putInt(VERSION);
-        buf.putInt(settings.length);
-        buf.put(settings);
-        out.write(buf.array());
-    }
-
-    public static SettingsManager readFromFileFormat(FileInputStream in) throws IOException, UnsupportedOperationException {
+    // TODO: find good location for this
+    private static String readFromFileFormat(InputStream in)
+            throws IOException, UnsupportedOperationException {
         byte[] versionBytes = new byte[4];
         byte[] lengthBytes = new byte[4];
         int nread = in.read(versionBytes);
@@ -956,11 +980,12 @@ public class SettingsManager {
             throw new UnsupportedOperationException("Error reading version number from settings string.");
         }
         int version = ByteBuffer.wrap(versionBytes).getInt();
-        if (((version >> 24) & 0xFF) > 0 && ((version >> 24) & 0xFF) <= 172) {
+        if (((version >> 24) & 0xFF) > 0 && ((version >> 24) & 0xFF) <= Version.v1_7_2.id) {
             throw new UnsupportedOperationException("The settings file is too old to update and cannot be loaded.");
         }
-        if (version > VERSION) {
-            throw new UnsupportedOperationException("Cannot read settings from a newer version of the Randomizer.");
+        if (version >= Version.FVX_1_7_0.id) {
+            throw new UnsupportedOperationException("The settings file has an invalid version, and cannot be loaded.\n" +
+                    "It is likely made for an incompatible branch of the Randomizer.");
         }
         nread = in.read(lengthBytes);
         if (nread < 4) {
@@ -970,33 +995,7 @@ public class SettingsManager {
         byte[] buffer = FileFunctions.readFullyIntoBuffer(in, length);
         String settings = new String(buffer, StandardCharsets.UTF_8);
 
-        return fromStringAndVersion(settings, version);
-    }
-
-    /**
-     * Creates a Settings object from a settings string WITH its first 3 chars being the version ID,
-     * of the version the string was created in. Updates the Settings object if needed.
-     */
-    public static SettingsManager fromString(String withVersion) {
-        int version = Integer.parseInt(withVersion.substring(0, 3));
-        String withoutVersion = withVersion.substring(3);
-        return fromStringAndVersion(withoutVersion, version);
-    }
-
-    private static SettingsManager fromStringAndVersion(String s, int version) {
-        boolean updated = false;
-        if (version < VERSION) {
-            updated = true;
-            s = new SettingsStringUpdater().update(version, s);
-        }
-        SettingsManager settings = fromStringWithoutVersion(s);
-        //settings.setUpdatedFromOldVersion(updated);
-        return settings;
-    }
-
-    @Deprecated
-    public String toStringOld() {
-        return VERSION + toStringWithoutVersion();
+        return String.format("%3d%s", version, settings);
     }
 
     // TODO: remove once we've tested SettingsStringConverter

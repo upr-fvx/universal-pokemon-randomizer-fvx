@@ -2043,7 +2043,7 @@ public class RandomizerGUI implements RandomizerUI {
                 return;
             }
 
-            SettingsManager.FromIniResults results = settingsManager.populateFromIni(ini);
+            SettingsManager.PopulateResults results = settingsManager.populateFromIni(ini);
             if (results.success()) {
                 if (results.versionID() != Version.LATEST.id) {
                     JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsFileOlderDialog.message"));

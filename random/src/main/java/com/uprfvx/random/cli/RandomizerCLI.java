@@ -393,7 +393,7 @@ public class RandomizerCLI implements RandomizerUI {
                 return usageError("Could not read settings file.\n" + toStackTraceBlock(e));
             }
             settings = new SettingsManager();
-            SettingsManager.FromIniResults results = settings.populateFromIni(settingsText);
+            SettingsManager.PopulateResults results = settings.populateFromIni(settingsText);
             if (!results.success()) {
                 return usageError("Invalid settings file.\n"
                         + toStackTraceBlock(results.exception()));

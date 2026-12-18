@@ -1,6 +1,5 @@
 package com.uprfvx.random.settings.settingstring;
 
-import com.uprfvx.random.Version;
 import com.uprfvx.random.settings.Settings;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.random.settings.SettingsUpdater;
@@ -42,7 +41,6 @@ import java.util.zip.CRC32;
  */
 public class SettingsStringConverter {
 
-    private static final int VERSION_ID_LENGTH = 3;
     private static final int CHECKSUM_LENGTH = 4;
     // There used to be a checksum for the custom names, post the usual checksum.
     // This was removed, so 4 bytes of padding at the end.
@@ -58,7 +56,7 @@ public class SettingsStringConverter {
     }
 
     /**
-     * Takes a {@link SettingsManager} and a FVX v1.6.1 settings string (including version),
+     * Takes a {@link SettingsManager} and a FVX v1.6.1 settings string (without version at the start),
      * and converts the settings stored in the latter to populate the former.<br>
      * <b>NOTE:</b> this converts the settings into that of FVX v1.7.0. Use {@link SettingsUpdater}
      * to get settings that match the current version. Also, this uses
@@ -67,36 +65,14 @@ public class SettingsStringConverter {
      * @throws NullPointerException if <code>manager</code> or <code>stringWithVersion</code> are null.
      * @throws IllegalArgumentException if the settings string is not of FVX v1.6.1, or is otherwise invalid.
      */
-    public void convertAndPopulate(SettingsManager manager, String stringWithVersion) {
+    public void convertAndPopulate(SettingsManager manager, String settingsString) {
         if (manager == null) {
             throw new NullPointerException("manager cannot be null.");
         }
 
-        checkValidStringVersion(stringWithVersion);
-
-        String withoutVersion = stringWithVersion.substring(VERSION_ID_LENGTH);
-        byte[] data = Base64.getDecoder().decode(withoutVersion);
-
+        byte[] data = Base64.getDecoder().decode(settingsString);
         checkCheckSum(data);
-
         convertAndPopulateFromData(manager, data);
-    }
-
-    private void checkValidStringVersion(String stringWithVersion) {
-        if (stringWithVersion == null) {
-            throw new NullPointerException("stringWithVersion cannot be null.");
-        }
-        String versionChars = stringWithVersion.substring(0, VERSION_ID_LENGTH);
-        int versionID;
-        try {
-            versionID = Integer.parseInt(versionChars);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Not a valid version id: " + versionChars);
-        }
-        if (versionID >= Version.FVX_1_6_1.id) {
-            throw new IllegalArgumentException("Version id does not match that of FVX v1.6.1\n." +
-                    "\tExpected=" + Version.FVX_1_6_1.id + ", Was=" + versionID);
-        }
     }
 
     private void checkCheckSum(byte[] data) {
@@ -236,18 +212,18 @@ public class SettingsStringConverter {
         // (13, 7) is KEEP_THEME_OR_PRIMARY.
         loadBoolean(m, d, 13, 0, Settings.Name.RANDOMIZE_TRAINER_POKEMON, true);
         if (restoreState(d[13], 2) || restoreState(d[13], 3)) {
-            m.set(Settings.Name.TRAINERS_DISTRIBUTE_SPECIES_EVENLY, true);
+            m.batchSet(Settings.Name.TRAINERS_DISTRIBUTE_SPECIES_EVENLY, true);
         }
         loadBoolean(m, d, 13, 3, Settings.Name.TRAINERS_DISTRIBUTE_EVENLY_MAINGAME_ONLY);
         if (restoreState(d[13], 4) || restoreState(d[13], 5)) {
-            m.set(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.RANDOM_THEMES);
+            m.batchSet(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.RANDOM_THEMES);
         }
         loadBoolean(m, d, 13, 5, Settings.Name.TRAINERS_ONLY_TYPE_RESTRICT_GYMS_E4);
         if (restoreState(d[13], 6) || restoreState(d[13], 7)) {
-            m.set(Settings.Name.TRAINERS_KEEP_TYPE_THEMES, true);
+            m.batchSet(Settings.Name.TRAINERS_KEEP_TYPE_THEMES, true);
         }
         if (restoreState(d[13], 7)) {
-            m.set(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.KEEP_PRIMARY);
+            m.batchSet(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.KEEP_PRIMARY);
         }
 
 
@@ -381,7 +357,7 @@ public class SettingsStringConverter {
         loadBoolean(m, d, 25, 0, Settings.Name.TRADES_RANDOMIZE_REQUESTED);
         // (25, 1) is RANDOMIZE_GIVEN.
         boolean randomizeGiven = restoreState(d[25], 0) || restoreState(d[25], 1);
-        m.set(Settings.Name.TRADES_RANDOMIZE_GIVEN, randomizeGiven);
+        m.batchSet(Settings.Name.TRADES_RANDOMIZE_GIVEN, randomizeGiven);
         loadBoolean(m, d, 25, 2, Settings.Name.TRADES_RANDOMIZE_HELD_ITEMS);
         loadBoolean(m, d, 25, 3, Settings.Name.TRADES_RANDOMIZE_IVS);
         loadBoolean(m, d, 25, 4, Settings.Name.TRADES_RANDOMIZE_NICKNAMES);
@@ -682,8 +658,8 @@ public class SettingsStringConverter {
         // (58 4--7) held the high bits of "BST maximum".
         // (59 0--7) held the low bits of "BST minimum".
         // (60 0--7) held the low bits of "BST maximum".
-        m.set(Settings.Name.STARTERS_BST_MINIMUM, ((d[58] & 0x0F) << 8) + d[59]);
-        m.set(Settings.Name.STARTERS_BST_MAXIMUM, ((d[59] & 0xF0) << 4) + d[60]);
+        m.batchSet(Settings.Name.STARTERS_BST_MINIMUM, ((d[58] & 0x0F) << 8) + d[59]);
+        m.batchSet(Settings.Name.STARTERS_BST_MAXIMUM, ((d[59] & 0xF0) << 4) + d[60]);
 
         // Byte 61: Trainer type diversity and better movesets
         loadBoolean(m, d, 61, 0, Settings.Name.TRAINERS_BOSSES_USE_DIVERSE_TYPES);
@@ -709,15 +685,15 @@ public class SettingsStringConverter {
         //         This was replaced by the ability to ban certain styles.
         // (62, 3--6) then hold an enum for which style is the "single style".
         if (restoreState(d[62], 2)) {
-            m.set(Settings.Name.BATTLE_STYLE_BAN_SINGLE, !restoreState(d[62], 3));
-            m.set(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, !restoreState(d[62], 4));
-            m.set(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, !restoreState(d[62], 5));
-            m.set(Settings.Name.BATTLE_STYLE_BAN_ROTATION, !restoreState(d[62], 6));
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_SINGLE, !restoreState(d[62], 3));
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, !restoreState(d[62], 4));
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, !restoreState(d[62], 5));
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_ROTATION, !restoreState(d[62], 6));
         } else {
-            m.set(Settings.Name.BATTLE_STYLE_BAN_SINGLE, false);
-            m.set(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, false);
-            m.set(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, false);
-            m.set(Settings.Name.BATTLE_STYLE_BAN_ROTATION, false);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_SINGLE, false);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, false);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, false);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_ROTATION, false);
         }
         // (62, 7) unused
 
@@ -785,14 +761,6 @@ public class SettingsStringConverter {
 
         // Byte 68: BST Random Buff/Nerf Max Percentage
         loadByte(m, d, 68, Settings.Name.SPECIES_BST_RANDOM_BUFF_NERF_PERCENTAGE);
-
-
-        // Byte 69: ROM name length
-        // Byte 70+: ROM name
-        int romNameLength = d[69] & 0xFF;
-        String romName = new String(d, 70, romNameLength, StandardCharsets.US_ASCII);
-        // m.setRomName(romName);
-        // TODO: some way of getting the ROM name out of here
     }
 
     private void loadBoolean(SettingsManager manager, byte[] data, int byteNum, int bitNum, Settings.Name name) {
@@ -864,6 +832,19 @@ public class SettingsStringConverter {
 
     private void loadMiscTweak(SettingsManager manager, int allTweaks, int bitMask, Settings.Name name) {
         manager.batchSet(name, (allTweaks & bitMask) != 0);
+    }
+
+    /**
+     * Extracts the ROM name stored in the given settings string.
+     * @param settingsString A FVX v1.6.1 settings string (without version at the start).
+     */
+    public String getROMName(String settingsString) {
+        byte[] d = Base64.getDecoder().decode(settingsString);
+
+        // Byte 69: ROM name length
+        // Byte 70+: ROM name
+        int romNameLength = d[69] & 0xFF;
+        return new String(d, 70, romNameLength, StandardCharsets.US_ASCII);
     }
 
 }

@@ -600,7 +600,7 @@ public class SettingsManagerTest {
     @Test
     public void populateFromIni_NotLatestVersion_VersionIDMatchesIni() {
         SettingsManager manager = new SettingsManager();
-        SettingsManager.FromIniResults results = manager.populateFromIni(String.format("""
+        SettingsManager.PopulateResults results = manager.populateFromIni(String.format("""
                         [Settings]
                         VersionID=%d
                         ROMName=NONE

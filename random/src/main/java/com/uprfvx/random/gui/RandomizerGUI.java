@@ -916,8 +916,9 @@ public class RandomizerGUI implements RandomizerUI {
 
                 //EXP Curves
                 associateCheckBox(Name.STANDARDIZE_SPECIES_EXP_CURVES, secStandardizeEXPCurvesCheckBox),
-                associateEnumComboBoxUsingToString(Name.SPECIES_EXP_CURVE_STANDARD_SELECTION, secEXPCurveComboBox,
-                        Arrays.asList(ExpCurve.values())),
+                associateEnumComboBoxUsingDisplayFunction(Name.SPECIES_EXP_CURVE_STANDARD_SELECTION,
+                        secEXPCurveComboBox, Arrays.asList(ExpCurve.values()),
+                        e -> bundle.getString("GUI.traitsTab.EXPCurvesPanel.EXPCurve." + e)),
                 associateButtonSet(Name.SPECIES_EXP_CURVE_STANDARDIZE_EXTENT,
                         Map.of(
                                 ExpCurveExtentMod.ALL, secAllSpeciesRadioButton,
@@ -1127,8 +1128,9 @@ public class RandomizerGUI implements RandomizerUI {
                 //--Other Options
                 associateCheckBox(Name.WILD_RANDOMIZE_HELD_ITEMS, wpRandomizeHeldItemsCheckBox),
                 associateCheckBox(Name.WILD_HELD_ITEMS_BAN_MINOR, wpBanMinorItemsCheckBox),
-                associateEnumComboBoxUsingToString(Name.WILD_MINIMUM_CATCH_RATE_SELECTION, wpMinimumCatchRateComboBox,
-                        Arrays.asList(CatchRateMod.values())),
+                associateEnumComboBoxUsingDisplayFunction(Name.WILD_MINIMUM_CATCH_RATE_SELECTION,
+                        wpMinimumCatchRateComboBox, Arrays.asList(CatchRateMod.values()),
+                        e -> bundle.getString("GUI.wildTab.randomPanel.catchRate." + e)),
                 associateSpinSlider(Name.WILD_LEVEL_MODIFIER_PERCENT, wpPercentageLevelModifierSpinSlider,
                         wpPercentageLevelModifierCheckBox),
                 associateCheckBox(Name.WILD_ALL_SPECIES_CALL_ALLIES, wpSOSForAllCheckBox),
@@ -1275,10 +1277,11 @@ public class RandomizerGUI implements RandomizerUI {
         return new EnumSettingCoordinator<>(settingName, settingsManager, new ButtonGroupManager<>(map));
     }
 
-    private <E extends Enum<E>> EnumSettingCoordinator<E> associateEnumComboBoxUsingToString(
-            Name settingName, JComboBox<String> comboBox, List<E> valuesInOrder) {
+    private <E extends Enum<E>> EnumSettingCoordinator<E> associateEnumComboBoxUsingDisplayFunction(
+            Name settingName, JComboBox<String> comboBox, List<E> valuesInOrder, Function<E, String> displayFunction) {
+        // Note this has a simpler displayFunction use than the int combo box
         Map<E, String> valuesToDisplay = new HashMap<>();
-        valuesInOrder.forEach(e -> valuesToDisplay.put(e, e.toString()));
+        valuesInOrder.forEach(e -> valuesToDisplay.put(e, displayFunction.apply(e)));
 
         return new EnumSettingCoordinator<>(settingName, settingsManager, new EnumComboBoxManager<>(
                 comboBox, valuesInOrder, valuesToDisplay));

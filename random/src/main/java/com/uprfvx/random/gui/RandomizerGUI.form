@@ -1388,6 +1388,7 @@
                         </constraints>
                         <properties>
                           <enabled value="true"/>
+                          <toolTipText resource-bundle="com/uprfvx/random/gui/Bundle" key="GUI.traitsTab.evolutionPanel.makeEasierLevelSlider.toolTipText"/>
                           <value value="0"/>
                         </properties>
                       </component>

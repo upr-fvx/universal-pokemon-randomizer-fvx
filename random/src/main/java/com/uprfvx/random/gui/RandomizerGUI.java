@@ -635,7 +635,7 @@ public class RandomizerGUI implements RandomizerUI {
     private JMenuItem customNamesEditorMenuItem;
     private JMenuItem applyGameUpdateMenuItem;
     private JMenuItem removeGameUpdateMenuItem;
-    private JMenuItem loadGetSettingsMenuItem;
+    private JMenuItem loadSettingsStringMenuItem;
     private JMenuItem keepOrUnloadGameAfterRandomizingMenuItem;
     private JMenuItem batchRandomizationMenuItem;
 
@@ -755,7 +755,7 @@ public class RandomizerGUI implements RandomizerUI {
         customNamesEditorMenuItem.addActionListener(_ -> customNamesEditorMenuItemActionPerformed());
         applyGameUpdateMenuItem.addActionListener(_ -> applyGameUpdateMenuItemActionPerformed());
         removeGameUpdateMenuItem.addActionListener(_ -> removeGameUpdateMenuItemActionPerformed());
-        loadGetSettingsMenuItem.addActionListener(_ -> loadGetSettingsMenuItemActionPerformed());
+        loadSettingsStringMenuItem.addActionListener(_ -> loadSettingsStringMenuItemActionPerformed());
         keepOrUnloadGameAfterRandomizingMenuItem.addActionListener(_ -> keepOrUnloadGameAfterRandomizingMenuItemActionPerformed());
 
         frame.addComponentListener(new ComponentListener() {
@@ -1643,9 +1643,9 @@ public class RandomizerGUI implements RandomizerUI {
         customNamesEditorMenuItem.setText(bundle.getString("GUI.header.settingsMenu.customNamesEditorMenuItem.text"));
         settingsMenu.add(customNamesEditorMenuItem);
 
-        loadGetSettingsMenuItem = new JMenuItem();
-        loadGetSettingsMenuItem.setText(bundle.getString("GUI.header.settingsMenu.loadGetSettingsMenuItem.text"));
-        settingsMenu.add(loadGetSettingsMenuItem);
+        loadSettingsStringMenuItem = new JMenuItem();
+        loadSettingsStringMenuItem.setText(bundle.getString("GUI.header.settingsMenu.loadSettingsStringMenuItem.text"));
+        settingsMenu.add(loadSettingsStringMenuItem);
 
         applyGameUpdateMenuItem = new JMenuItem();
         applyGameUpdateMenuItem.setText(bundle.getString("GUI.header.settingsMenu.applyGameUpdateMenuItem.text"));
@@ -2216,61 +2216,25 @@ public class RandomizerGUI implements RandomizerUI {
         setRomNameLabel();
     }
 
-    private void loadGetSettingsMenuItemActionPerformed() {
-
-        // TODO: this feature makes less sense without the short settings strings. consider
-        //  (and remember we want *somewhere* to load old settings strings)
-        /*
-
-        if (romHandler == null) return;
-
-        String currentSettingsString = "Current Settings String:";
-        JTextField currentSettingsStringField = new JTextField();
-        currentSettingsStringField.setEditable(false);
-        String theSettingsString = getCurrentSettings().toString();
-        currentSettingsStringField.setColumns(SettingsManager.LENGTH_OF_SETTINGS_DATA * 2);
-        currentSettingsStringField.setText(theSettingsString);
-        String loadSettingsString = "Load Settings String:";
-        JTextField loadSettingsStringField = new JTextField();
-        Object[] messages = {currentSettingsString,currentSettingsStringField,loadSettingsString,loadSettingsStringField};
-        Object[] options = {"Load","Cancel"};
-        int choice = JOptionPane.showOptionDialog(
-                frame,
-                messages,
-                "Get/Load Settings String",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                null
-        );
-        if (choice == 0) {
-            String configString = loadSettingsStringField.getText().trim();
-            if (!configString.isEmpty()) {
-                if (configString.length() < 3) {
-                    JOptionPane.showMessageDialog(frame,bundle.getString("GUI.loadSettingsString.invalidSettingsStringDialog.message"));
-                } else {
-                    try {
-                        int version = Integer.parseInt(configString.substring(0, 3));
-                        if (version > Version.LATEST.id) {
-                            JOptionPane.showMessageDialog(frame,bundle.getString("GUI.loadSettingsString.settingsStringTooNewDialog.message"));
-                            return;
-                        } else if (version < Version.LATEST.id) {
-                            JOptionPane.showMessageDialog(frame,bundle.getString("GUI.loadSettingsString.settingsStringOlderDialog.message"));
-                        }
-                        SettingsManager settings = SettingsManager.fromString(configString);
-                        settings.tweakForRom(this.romHandler);
-                        restoreStateFromSettings(settings);
-                        JOptionPane.showMessageDialog(frame,bundle.getString("GUI.loadSettingsString.settingsStringLoadedDialog.message"));
-                    } catch (IllegalArgumentException ex) {
-                        JOptionPane.showMessageDialog(frame,bundle.getString("GUI.loadSettingsString.invalidSettingsStringDialog.message"));
-                    }
+    private void loadSettingsStringMenuItemActionPerformed() {
+        LoadSettingsStringDialog dialog = new LoadSettingsStringDialog(frame);
+        if (dialog.isOk()) {
+            String settingsString = dialog.getSettingsString();
+            SettingsManager.PopulateResults results = settingsManager.populateFromSettingsString(settingsString);
+            if (results.success()) {
+                if (romHandler != null && !romHandler.getROMName().equals(results.romName())) {
+                    JOptionPane.showMessageDialog(frame,
+                            bundle.getString("GUI.loadSettingsString.settingsStringForOtherGameDialog.message"));
                 }
+                JOptionPane.showMessageDialog(frame, String.format(bundle.getString(
+                        "GUI.loadSettingsString.settingsStringLoadedDialog.message")));
 
+            } else {
+                JOptionPane.showMessageDialog(frame, String.format(
+                        bundle.getString("GUI.loadSettingsString.invalidSettingsStringDialog.message"),
+                        results.exception().getMessage()));
             }
         }
-
-         */
     }
 
     private void keepOrUnloadGameAfterRandomizingMenuItemActionPerformed() {
@@ -2744,6 +2708,7 @@ public class RandomizerGUI implements RandomizerUI {
 
     private void disableSettingsEditing() {
         setInitialButtonState(loadSettingsButton, saveSettingsButton);
+        loadSettingsStringMenuItem.setEnabled(false);
 
         int infoIndex = randomizationSettingsTabbedPane.indexOfComponent(infoTab);
         randomizationSettingsTabbedPane.setSelectedIndex(infoIndex);
@@ -2758,6 +2723,7 @@ public class RandomizerGUI implements RandomizerUI {
 
     private void enableSettingsEditing() {
         enableButtons(loadSettingsButton, saveSettingsButton);
+        loadSettingsStringMenuItem.setEnabled(true);
 
         int generalIndex = randomizationSettingsTabbedPane.indexOfComponent(generalTab);
         randomizationSettingsTabbedPane.setSelectedIndex(generalIndex);

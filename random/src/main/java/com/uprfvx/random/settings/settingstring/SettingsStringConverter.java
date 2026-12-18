@@ -195,7 +195,7 @@ public class SettingsStringConverter {
         // Byte 12: Movesets Force Good Damaging
         loadBits(m, d, 12, 0, 7, Settings.Name.MOVESETS_FORCE_GOOD_DAMAGING_PERCENT);
         // (12, 7) is a boolean that can entirely disable the option
-        if (restoreState(d[12], 7)) {
+        if (!restoreState(d[12], 7)) {
             m.batchSet(Settings.Name.MOVESETS_FORCE_GOOD_DAMAGING_PERCENT, 0);
         }
 
@@ -321,7 +321,7 @@ public class SettingsStringConverter {
         // Byte 22: TM Force Good Damaging
         loadBits(m, d, 22, 0, 7, Settings.Name.TMS_GOOD_DAMAGING_PERCENT);
         // (22, 7) is a boolean that can entirely disable the option
-        if (restoreState(d[22], 7)) {
+        if (!restoreState(d[22], 7)) {
             m.batchSet(Settings.Name.TMS_GOOD_DAMAGING_PERCENT, 0);
         }
 
@@ -346,7 +346,7 @@ public class SettingsStringConverter {
         // Byte 24: Tutor Force Good Damaging
         loadBits(m, d, 24, 0, 7, Settings.Name.TUTORS_GOOD_DAMAGING_PERCENT);
         // (24, 7) is a boolean that can entirely disable the option
-        if (restoreState(d[24], 7)) {
+        if (!restoreState(d[24], 7)) {
             m.batchSet(Settings.Name.TUTORS_GOOD_DAMAGING_PERCENT, 0);
         }
 
@@ -760,7 +760,9 @@ public class SettingsStringConverter {
 
 
         // Byte 68: BST Random Buff/Nerf Max Percentage
-        loadByte(m, d, 68, Settings.Name.SPECIES_BST_RANDOM_BUFF_NERF_PERCENTAGE);
+        // Since earlier versions had the minimum at 0 instead of 1, we need to bump that up, or it won't load
+        int buffNerfPercentage = Math.max(1, d[68]);
+        m.batchSet(Settings.Name.SPECIES_BST_RANDOM_BUFF_NERF_PERCENTAGE, buffNerfPercentage);
     }
 
     private void loadBoolean(SettingsManager manager, byte[] data, int byteNum, int bitNum, Settings.Name name) {
@@ -791,17 +793,17 @@ public class SettingsStringConverter {
     }
 
     /**
-     * Loads a signed byte.
+     * Loads a signed byte, as an Integer.
      */
     private void loadByte(SettingsManager manager, byte[] data, int byteNum, Settings.Name name) {
-        manager.batchSet(name, data[byteNum]);
+        manager.batchSet(name, (int) data[byteNum]);
     }
 
     /**
-     * Loads a signed byte, shifted by a constant.
+     * Loads a signed byte shifted by a constant, as an Integer.
      */
     private void loadByte(SettingsManager manager, byte[] data, int byteNum, Settings.Name name, int shift) {
-        manager.batchSet(name, data[byteNum] + shift);
+        manager.batchSet(name, (int) data[byteNum] + shift);
     }
 
     /**

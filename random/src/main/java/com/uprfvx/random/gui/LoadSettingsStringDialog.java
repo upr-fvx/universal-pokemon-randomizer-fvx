@@ -1,19 +1,12 @@
 package com.uprfvx.random.gui;
 
-import com.uprfvx.random.Version;
-import com.uprfvx.random.settings.Settings;
-import com.uprfvx.random.settings.SettingsManager;
-import filefunctions.FileFunctions;
-
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import java.awt.event.*;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ResourceBundle;
 
 public class LoadSettingsStringDialog extends JDialog {
     private JPanel contentPane;
@@ -23,11 +16,19 @@ public class LoadSettingsStringDialog extends JDialog {
     private JTextField textField;
     private JButton openFileButton;
 
+    private boolean ok;
     private String settingsString = "";
 
-    public LoadSettingsStringDialog() {
+    // TODO: open file, and dump its settings string directly into the text field
+
+    public LoadSettingsStringDialog(JFrame frame) {
+        super(frame, true);
+
+        ResourceBundle bundle = java.util.ResourceBundle.getBundle("com/uprfvx/random/gui/Bundle");
+
+        setTitle(bundle.getString("GUI.header.settingsMenu.loadSettingsStringMenuItem.text"));
         setContentPane(contentPane);
-        setModal(true);
+        setLocationRelativeTo(frame);
         getRootPane().setDefaultButton(cancelButton);
 
         okButton.setEnabled(false);
@@ -62,6 +63,9 @@ public class LoadSettingsStringDialog extends JDialog {
         contentPane.registerKeyboardAction(_ -> onCancel(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+
+        pack();
+        setVisible(true);
     }
 
     private void checkTextFieldHasText() {
@@ -71,6 +75,7 @@ public class LoadSettingsStringDialog extends JDialog {
     }
 
     private void onOK() {
+        ok = true;
         dispose();
     }
 
@@ -78,14 +83,11 @@ public class LoadSettingsStringDialog extends JDialog {
         dispose();
     }
 
-    public String getSettingsString() {
-        return settingsString;
+    public boolean isOk() {
+        return ok;
     }
 
-    public static void main(String[] args) {
-        LoadSettingsStringDialog dialog = new LoadSettingsStringDialog();
-        dialog.pack();
-        dialog.setVisible(true);
-        System.exit(0);
+    public String getSettingsString() {
+        return settingsString;
     }
 }

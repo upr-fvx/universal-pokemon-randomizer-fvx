@@ -974,14 +974,14 @@ public class Settings {
                     Name.STARTERS_BST_MINIMUM,
                     Category.STARTER_BSTS,
                     Name.STARTERS_BST_MAXIMUM,
-                    1, BaseStats.STAT_MAX * 6)
+                    0, BaseStats.STAT_MAX * 6)
                     .supportedMaximums(overrideForGeneration(1, BaseStats.STAT_MAX * 5))
                     .build(),
             new RangeLimitDefinition.UpperLimitBuilder<>(
                     Name.STARTERS_BST_MAXIMUM,
                     Category.STARTER_BSTS,
                     Name.STARTERS_BST_MINIMUM,
-                    1, BaseStats.STAT_MAX * 6)
+                    0, BaseStats.STAT_MAX * 6)
                     .supportedMaximums(overrideForGeneration(1, BaseStats.STAT_MAX * 5))
                     .build(),
 

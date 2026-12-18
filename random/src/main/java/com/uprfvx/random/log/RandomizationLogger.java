@@ -87,7 +87,7 @@ public class RandomizationLogger {
         this.randomSource = randomSource;
         this.settings = settings;
         this.romHandler = romHandler;
-        this.bundle = ResourceBundle.getBundle("com/uprfvx/random/gui/Bundle");
+        this.bundle = ResourceBundle.getBundle("com/uprfvx/random/log/LogBundle");
 
         this.originalMTMoves = romHandler.getMoveTutorMoves();
         this.originalTrainerNames = getTrainerNames(romHandler.getTrainers());
@@ -263,43 +263,44 @@ public class RandomizationLogger {
     private void logOverview() {
         printSectionTitle("overview");
         // TODO: do we want any info of the "general" options?
-        // The overview lines intentionally (mostly) map to panels in the UI, thus they share their bundle strings.
-        logOverviewLine(getBS("GUI.traitsTab.statsPanel.title"),
+        // The overview lines intentionally (mostly) map to panels in the GUI, or vice versa.
+        // It is good if their strings match.
+        logOverviewLine(getBS("Log.overview.speciesStats"),
                 speciesBSRandomizer.isChangesMade() || speciesBSUpdater.isUpdated(), true);
-        logOverviewLine(getBS("GUI.traitsTab.typesPanel.title"), speciesTypeRandomizer.isChangesMade(), true);
-        logOverviewLine(getBS("GUI.traitsTab.abilitiesPanel.title"), speciesAbilityRandomizer.isChangesMade(),
+        logOverviewLine(getBS("Log.overview.speciesTypes"), speciesTypeRandomizer.isChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.speciesAbilities"), speciesAbilityRandomizer.isChangesMade(),
                 romHandler.abilitiesPerSpecies() != 0);
-        logOverviewLine(getBS("GUI.traitsTab.evolutionPanel.title"), evoRandomizer.isChangesMade()
+        logOverviewLine(getBS("Log.overview.speciesEvolutions"), evoRandomizer.isChangesMade()
                 || shouldLogEvolutionImprovements(), true);
-        logOverviewLine(getBS("GUI.givenTab.startersPanel.title"), starterRandomizer.isChangesMade(), true);
-        logOverviewLine(getBS("GUI.wildTab.staticsPanel.title"), staticPokeRandomizer.isStaticChangesMade(),
-                romHandler.canChangeStaticPokemon());
-        logOverviewLine(getBS("GUI.givenTab.tradesPanel.title"), tradeRandomizer.isChangesMade(), true);
-        logOverviewLine(getBS("GUI.movesTab.traitsPanel.title"),
+        logOverviewLine(getBS("Log.overview.starters"), starterRandomizer.isChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.trades"), tradeRandomizer.isChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.moveTraits"),
                 moveDataRandomizer.isChangesMade() || moveUpdater.isUpdated() || moveNameRandomizer.isChangesMade(), true);
-        logOverviewLine(getBS("GUI.movesTab.movesetsPanel.title"), speciesMovesetRandomizer.isChangesMade(), true);
-        logOverviewLine(getBS("GUI.foeTab.trainersPanel.title"), trainerPokeRandomizer.isChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.movesets"), speciesMovesetRandomizer.isChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.trainers"), trainerPokeRandomizer.isChangesMade(), true);
         logOverviewLine(getBS("Log.overview.trainerMovesets"), trainerMovesetRandomizer.isChangesMade(), true);
         logOverviewLine(getBS("Log.overview.trainerNames"), trainerNameRandomizer.isChangesMade(), true);
-        logOverviewLine(getBS("GUI.foeTab.totemPanel.title"), staticPokeRandomizer.isTotemChangesMade(),
+        logOverviewLine(getBS("Log.overview.totems"), staticPokeRandomizer.isTotemChangesMade(),
                 romHandler.hasTotemPokemon());
-        logOverviewLine(getBS("GUI.wildTab.randomPanel.title"), wildEncounterRandomizer.isChangesMade(), true);
-        logOverviewLine(getBS("GUI.teachingTab.TMsPanel.movesPanel.title"), tmtMoveRandomizer.isTMChangesMade(), true);
-        logOverviewLine(getBS("GUI.teachingTab.TMsPanel.compatibilityPanel.title"), tmhmtCompRandomizer.isTMHMChangesMade(), true);
-        logOverviewLine(getBS("GUI.teachingTab.tutorsPanel.movesPanel.title"), tmtMoveRandomizer.isTutorChangesMade(),
+        logOverviewLine(getBS("Log.overview.randomWild"), wildEncounterRandomizer.isChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.statics"), staticPokeRandomizer.isStaticChangesMade(),
+                romHandler.canChangeStaticPokemon());
+        logOverviewLine(getBS("Log.overview.tmMoves"), tmtMoveRandomizer.isTMChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.tmCompatibility"), tmhmtCompRandomizer.isTMHMChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.tutorMoves"), tmtMoveRandomizer.isTutorChangesMade(),
                 romHandler.hasMoveTutors());
-        logOverviewLine(getBS("GUI.teachingTab.tutorsPanel.compatibilityPanel.title"), tmhmtCompRandomizer.isTutorChangesMade(),
+        logOverviewLine(getBS("Log.overview.tutorCompatibility"), tmhmtCompRandomizer.isTutorChangesMade(),
                 romHandler.hasMoveTutors());
         // field items aren't logged properly, but still important to show *whether* they were randomized
-        logOverviewLine(getBS("GUI.itemsTab.fieldPanel.title"), itemRandomizer.isFieldChangesMade(), true);
-        logOverviewLine(getBS("GUI.itemsTab.shopPanel.title"), itemRandomizer.isShopChangesMade(),
+        logOverviewLine(getBS("Log.overview.fieldItems"), itemRandomizer.isFieldChangesMade(), true);
+        logOverviewLine(getBS("Log.overview.shopItems"), itemRandomizer.isShopChangesMade(),
                 romHandler.hasShopSupport());
-        logOverviewLine(getBS("GUI.itemsTab.shopPanel.pickupPanel.title"), itemRandomizer.isPickupChangesMade(),
+        logOverviewLine(getBS("Log.overview.pickupItems"), itemRandomizer.isPickupChangesMade(),
                 romHandler.abilitiesPerSpecies() != 0);
-        logOverviewLine(getBS("GUI.typesTab.effectivenessPanel.title"),
+        logOverviewLine(getBS("Log.overview.typeEffectiveness"),
                 typeEffRandomizer.isChangesMade() || typeEffUpdater.isUpdated(),
                 romHandler.hasTypeEffectivenessSupport());
-        logOverviewLine(getBS("GUI.graphicsTab.palettesPanel.title"), paletteRandomizer != null && paletteRandomizer.isChangesMade(),
+        logOverviewLine(getBS("Log.overview.speciesPalettes"), paletteRandomizer != null && paletteRandomizer.isChangesMade(),
                 romHandler.hasPokemonPaletteSupport());
         log.println();
 

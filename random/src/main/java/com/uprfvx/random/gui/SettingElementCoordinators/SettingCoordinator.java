@@ -46,8 +46,7 @@ public abstract class SettingCoordinator<V extends Serializable, U extends UIMan
         setInitialState();
     }
 
-    protected void setInitialState()
-    {
+    protected void setInitialState() {
         V initialValue = manager.get(settingName);
         setValue(initialValue);
 
@@ -80,22 +79,34 @@ public abstract class SettingCoordinator<V extends Serializable, U extends UIMan
         }
     }
 
+    /**
+     * Redirects to {@link #onSettingChange(Settings.Name, SettingsManager)}.
+     */
     @Override
     public void onManualSettingChange(Settings.Name setting, SettingsManager manager) {
-        settingMatchCheck(setting);
-
-        V newValue = manager.get(setting);
-
-        if (!newValue.equals(displayedValue)) {
-            setValue(newValue);
-        }
+        onSettingChange(setting, manager);
     }
 
+    /**
+     * Redirects to {@link #onSettingChange(Settings.Name, SettingsManager)}.
+     */
     @Override
     public void onAutomaticSettingChange(Settings.Name setting, SettingsManager manager) {
+        onSettingChange(setting, manager);
+    }
+
+    protected void onSettingChange(Settings.Name setting, SettingsManager manager) {
         settingMatchCheck(setting);
 
         V newValue = manager.get(setting);
+
+        // In case the setting has changed away from its default,
+        // then force it to be unlatched. Otherwise, the latch would
+        // turn it back to default, which is obviously bad when loading settings.
+        if (!manager.isDefault(setting) && !unlatched) {
+            latch.setSelected(true);
+            unlatched = true;
+        }
 
         if (!newValue.equals(displayedValue)) {
             setValue(newValue);

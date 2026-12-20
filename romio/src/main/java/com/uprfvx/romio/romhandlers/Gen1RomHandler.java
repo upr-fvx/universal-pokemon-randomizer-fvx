@@ -2827,8 +2827,8 @@ public class Gen1RomHandler extends AbstractGBCRomHandler {
 
     @Override
     public void setCustomPlayerGraphics(CustomPlayerGraphics customPlayerGraphics) {
-        GraphicsPack unchecked = customPlayerGraphics.getGraphicsPack();
-        PlayerCharacterType toReplace = customPlayerGraphics.getTypeToReplace();
+        GraphicsPack unchecked = customPlayerGraphics.graphicsPack();
+        PlayerCharacterType toReplace = customPlayerGraphics.typeToReplace();
 
         if (toReplace != PlayerCharacterType.PC1) {
             throw new IllegalArgumentException("Invalid toReplace. Only one player character in Gen 1.");

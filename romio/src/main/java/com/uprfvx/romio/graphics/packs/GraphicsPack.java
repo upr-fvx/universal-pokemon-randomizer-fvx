@@ -1,46 +1,82 @@
 package com.uprfvx.romio.graphics.packs;
 
 import com.uprfvx.romio.GFXFunctions;
+import com.uprfvx.romio.constants.Gen3Constants;
 import com.uprfvx.romio.graphics.palettes.Color;
 import com.uprfvx.romio.graphics.palettes.Palette;
+import com.uprfvx.romio.romhandlers.RomHandler;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public abstract class GraphicsPack {
 
     private static final int PALETTE_PIXEL_SIZE = 2;
 
-    protected static class SheetImageDescription {
-        // this would be a lovely Record, if Oracle let us use anything past Java 8
-        public final String key;
-        public final int xOffset;
-        public final int yOffset;
-        public final int margin;
-        public final int frameWidth;
-        public final int frameHeight;
-        public final int[][] frames;
+    /**
+     * Reads and returns a list of all {@link GraphicsPack}s in a given directory, which are both
+     * A. meant to be used for {@link CustomPlayerGraphics}, B. compatible with the given {@link RomHandler}.
+     * Other GraphicsPacks in the directory are ignored.<br>
+     * The list is sorted; first according to {@link GraphicsPackEntry.Category Category} (POKEMON -> GAMES -> OTHER),
+     * then alphabetically by source ("from"), then alphabetically by name.
+     */
+    public static List<GraphicsPack> readAllCPGPacksInDirectory(RomHandler romHandler, String dirPath) {
+        List<GraphicsPack> allPacks = new ArrayList<>();
 
-        public SheetImageDescription(String key, int xOffset, int yOffset, int width, int height) {
-            this(key, xOffset, yOffset, width, height, 0, new int[][] {{0, 0}});
+        File players = new File(dirPath);
+        File[] playerDirectories = players.listFiles(File::isDirectory);
+        if (playerDirectories != null) {
+            for (File playerDir : playerDirectories) {
+                try {
+                    String path = playerDir.getCanonicalPath();
+                    List<GraphicsPackEntry> inFile = GraphicsPackEntry.readAllFromFolder(path);
+                    inFile.forEach(entry -> {
+                        if (romHandler.generationOfPokemon() == 1 &&
+                                entry.getStringValue("RomType").equalsIgnoreCase("Gen1")) {
+                            allPacks.add(new Gen1PlayerCharacterGraphics(entry));
+                        } else if (romHandler.generationOfPokemon() == 2 &&
+                                entry.getStringValue("RomType").equalsIgnoreCase("Gen2")) {
+                            allPacks.add(new Gen2PlayerCharacterGraphics(entry));
+                        } else if (romHandler.generationOfPokemon() == 3) {
+                            if ((romHandler.getROMType() == Gen3Constants.RomType_Ruby ||
+                                    romHandler.getROMType() == Gen3Constants.RomType_Sapp ||
+                                    romHandler.getROMType() == Gen3Constants.RomType_Em) &&
+                                    entry.getStringValue("RomType").equalsIgnoreCase("RSE")) {
+                                allPacks.add(new RSEPlayerCharacterGraphics(entry));
+                            } else if (romHandler.getROMType() == Gen3Constants.RomType_FRLG &&
+                                    entry.getStringValue("RomType").equalsIgnoreCase("FRLG")) {
+                                allPacks.add(new FRLGPlayerCharacterGraphics(entry));
+                            }
+                        }
+                    });
+                } catch (Exception e) {
+                    System.err.println("Could not read CPG pack in: " + playerDir);
+                    System.err.println("Reason:");
+                    e.printStackTrace(System.err);
+                }
+            }
         }
 
-        public SheetImageDescription(String key, int xOffset, int yOffset, int frameWidth, int frameHeight,
-                                     int margin, int[][] frames) {
-            this.key = key;
-            this.xOffset = xOffset;
-            this.yOffset = yOffset;
-            this.margin = margin;
-            this.frameHeight = frameHeight;
-            this.frameWidth = frameWidth;
-            this.frames = frames;
-        }
+        allPacks.sort((o1, o2) -> {
+            int cat = o1.getCategory().compareTo(o2.getCategory());
+            if (cat != 0) return cat;
+            int from = o1.getFrom().compareTo(o2.getFrom());
+            if (from != 0) return from;
+            return o1.getName().compareTo(o2.getName());
+        });
+
+        return Collections.unmodifiableList(allPacks);
+    }
+
+    protected record SheetImageDescription(String key, int xOffset, int yOffset,
+                                           int frameWidth, int frameHeight,
+                                           int margin, int[][] frames) {
+            public SheetImageDescription(String key, int xOffset, int yOffset, int width, int height) {
+                this(key, xOffset, yOffset, width, height, 0, new int[][]{{0, 0}});
+            }
     }
 
     protected static class SheetPaletteDescription {

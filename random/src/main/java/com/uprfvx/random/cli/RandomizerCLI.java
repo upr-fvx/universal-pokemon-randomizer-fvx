@@ -1,11 +1,7 @@
 package com.uprfvx.random.cli;
 
-import com.uprfvx.random.RandomizeMode;
-import com.uprfvx.random.RandomizerCoordinator;
-import com.uprfvx.random.RandomizerUI;
-import com.uprfvx.random.Version;
+import com.uprfvx.random.*;
 import com.uprfvx.random.exceptions.RandomizationException;
-import com.uprfvx.random.gui.CPGSelection;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.romio.exceptions.CannotWriteToLocationException;
 import com.uprfvx.romio.gamedata.PlayerCharacterType;
@@ -226,7 +222,7 @@ public class RandomizerCLI implements RandomizerUI {
             return null;
         }
         GraphicsPack pack = null;
-        List<GraphicsPack> packs = CPGSelection.getAllCPGPacks(romHandler);
+        List<GraphicsPack> packs = GraphicsPack.readAllCPGPacksInDirectory(romHandler, SysConstants.cpgDirectory);
         for (GraphicsPack gp : packs) {
             if (gp.getName().equals(name)) {
                 pack = gp;

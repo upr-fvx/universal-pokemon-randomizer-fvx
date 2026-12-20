@@ -3070,8 +3070,8 @@ public class Gen2RomHandler extends AbstractGBCRomHandler {
 
     @Override
     public void setCustomPlayerGraphics(CustomPlayerGraphics customPlayerGraphics) {
-        GraphicsPack unchecked = customPlayerGraphics.getGraphicsPack();
-        PlayerCharacterType toReplace = customPlayerGraphics.getTypeToReplace();
+        GraphicsPack unchecked = customPlayerGraphics.graphicsPack();
+        PlayerCharacterType toReplace = customPlayerGraphics.typeToReplace();
 
         if (!(unchecked instanceof Gen2PlayerCharacterGraphics playerGraphics)) {
             throw new IllegalArgumentException("Invalid playerGraphics");

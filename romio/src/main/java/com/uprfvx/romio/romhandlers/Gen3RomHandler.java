@@ -4239,8 +4239,8 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
 
     @Override
     public void setCustomPlayerGraphics(CustomPlayerGraphics customPlayerGraphics) {
-        GraphicsPack unchecked = customPlayerGraphics.getGraphicsPack();
-        PlayerCharacterType toReplace = customPlayerGraphics.getTypeToReplace();
+        GraphicsPack unchecked = customPlayerGraphics.graphicsPack();
+        PlayerCharacterType toReplace = customPlayerGraphics.typeToReplace();
 
         if (!(unchecked instanceof Gen3PlayerCharacterGraphics playerGraphics)) {
             throw new IllegalArgumentException("Invalid playerGraphics");

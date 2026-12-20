@@ -2080,8 +2080,8 @@ public class RandomizerGUI implements RandomizerUI {
     }
 
     private void recordCPGAsLastUsed(CustomPlayerGraphics cpg) {
-        lastUsedCPGConfigs.put(romHandler.getROMName() + ".pack", cpg.getGraphicsPack().getName());
-        lastUsedCPGConfigs.put(romHandler.getROMName() + ".type", cpg.getTypeToReplace().toString());
+        lastUsedCPGConfigs.put(romHandler.getROMName() + ".pack", cpg.graphicsPack().getName());
+        lastUsedCPGConfigs.put(romHandler.getROMName() + ".type", cpg.typeToReplace().toString());
         attemptWriteConfig();
     }
 

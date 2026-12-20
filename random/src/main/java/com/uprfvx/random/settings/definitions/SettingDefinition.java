@@ -94,8 +94,9 @@ public abstract class SettingDefinition<V extends Serializable> {
     //A function that returns a variable default value depending on RomHandler.
     //If it returns null, defaultValue will be used.
     private final Function<RomHandler, V> variableDefaultValue;
-    //TODO: make variable default values actually work
-
+    //TODO: Make variable default values actually work. This might be as simple as just plugging it
+    //      into getDefaultValue(), but the system is quite interconnected. It would be preferable
+    //      to have test cases in place for this.
     //A list of settings that disable or apply restrictions to this setting.
     //Different types of settings apply restrictions differently, so this list can only check if changes MIGHT occur,
     //not determine if they actually do occur or what those changes are.

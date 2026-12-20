@@ -1261,8 +1261,6 @@ public class RandomizerGUI implements RandomizerUI {
                 associateCheckBox(Name.PALETTES_FOLLOW_TYPES, spalFollowTypesCheckBox),
                 associateCheckBox(Name.PALETTES_FOLLOW_EVOLUTIONS, spalFollowEvolutionsCheckBox),
                 associateCheckBox(Name.PALETTES_SHINY_FROM_NORMAL, spalShinyFromNormalCheckBox)
-
-                // TODO: again, what to do with CPGs?
         );
     }
 
@@ -1792,6 +1790,13 @@ public class RandomizerGUI implements RandomizerUI {
             saveAsDirectory = saveFile.isDirectory();
         }
 
+        CustomPlayerGraphics cpg;
+        if (cpgCustomRadioButton.isSelected()) {
+            cpg = cpgSelection.getCustomPlayerGraphics();
+        } else {
+            cpg = null;
+        }
+
         RandomizeMode mode;
         if (raceModeCheckBox.isSelected()) {
             mode = RandomizeMode.CREATE_RACE;
@@ -1806,7 +1811,7 @@ public class RandomizerGUI implements RandomizerUI {
             protected Void doInBackground() {
                 RandomizerCoordinator rc = new RandomizerCoordinator(RandomizerGUI.this);
                 rc.randomize(romHandler, fileName, saveAsDirectory, unloadGameOnSuccess,
-                        settingsManager, null, mode,
+                        settingsManager, null, cpg, mode,
                         brs.getNumberOfRandomizedROMs(), brs.getStartingIndex(),
                         brs.shouldGenerateLogFile(), brs.getLogFileEnding(),
                         // args that don't matter here v
@@ -1819,7 +1824,8 @@ public class RandomizerGUI implements RandomizerUI {
         if (brs.shouldAutoAdvanceStartingIndex()) {
             brs.setStartingIndex(brs.getStartingIndex() + brs.getNumberOfRandomizedROMs());
         }
-        // TODO: set "last used CPG"?
+
+        recordCPGAsLastUsed(cpg, romHandler);
     }
 
     private File chooseSaveFile(RomHandler rh) {
@@ -2079,10 +2085,16 @@ public class RandomizerGUI implements RandomizerUI {
         }
     }
 
-    private void recordCPGAsLastUsed(CustomPlayerGraphics cpg) {
-        lastUsedCPGConfigs.put(romHandler.getROMName() + ".pack", cpg.graphicsPack().getName());
-        lastUsedCPGConfigs.put(romHandler.getROMName() + ".type", cpg.typeToReplace().toString());
-        attemptWriteConfig();
+    /**
+     * Records the given {@link CustomPlayerGraphics} as the last used one for the given {@link RomHandler}<br>
+     * Does nothing if cpg == null.
+     */
+    private void recordCPGAsLastUsed(CustomPlayerGraphics cpg, RomHandler rh) {
+        if (cpg != null) {
+            lastUsedCPGConfigs.put(rh.getROMName() + ".pack", cpg.graphicsPack().getName());
+            lastUsedCPGConfigs.put(rh.getROMName() + ".type", cpg.typeToReplace().toString());
+            attemptWriteConfig();
+        }
     }
 
     private void presetLoader() {
@@ -2095,6 +2107,8 @@ public class RandomizerGUI implements RandomizerUI {
             }
             pld.getSettings().associateGame(rh);
 
+            CustomPlayerGraphics cpg = pld.getCustomPlayerGraphics();
+
             File saveFile = chooseSaveFile(rh);
             if (saveFile == null) return;
 
@@ -2103,9 +2117,11 @@ public class RandomizerGUI implements RandomizerUI {
                 protected Void doInBackground() {
                     RandomizerCoordinator rc = new RandomizerCoordinator(RandomizerGUI.this);
                     rc.randomize(rh, saveFile.getAbsolutePath(), saveFile.isDirectory(), true,
-                            pld.getSettings(), pld.getSeed(), RandomizeMode.LOAD_PRESET,
+                            pld.getSettings(), pld.getSeed(), cpg,
+                            RandomizeMode.LOAD_PRESET,
                             0, 0, false, "", // <- irrelevant args
                             pld.getCheckValue(), pld.isRaceMode(), pld.isRaceModeSavedLog());
+                    recordCPGAsLastUsed(cpg, rh);
                     if (rh.getResourceLifetime()!=RomHandler.ResourceLifetime.NONE) {
                         try {
                             rh.closeResources();

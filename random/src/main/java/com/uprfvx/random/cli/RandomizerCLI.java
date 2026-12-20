@@ -89,7 +89,7 @@ public class RandomizerCLI implements RandomizerUI {
             String filename = fh.getAbsolutePath();
 
             RandomizerCoordinator rc = new RandomizerCoordinator(this);
-            rc.randomize(romHandler, filename, saveAsDirectory, false, settings, seed, mode,
+            rc.randomize(romHandler, filename, saveAsDirectory, false, settings, seed, cpg, mode,
                     batchCount, batchCountNameOffset, saveLog, "log",
                     checkValue, racePreset, racePresetLogExists);
             // TODO: the successful exits need to be explored, does not seem like everything that should returns false

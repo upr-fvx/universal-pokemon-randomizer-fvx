@@ -19,6 +19,7 @@ import static com.uprfvx.random.settings.SettingUtils.*;
 /**
  * A class containing EVERY setting supported by the Randomizer. Settings are defined here,
  * including their names, possible values, and relations to each other and the {@link RomHandler}/loaded game.
+ * The one exception is "Custom Player Graphics".
  * <br><br>
  * A setting has a name, a category, and then a number of states. Which states are possible depends on
  * the type of {@link SettingDefinition} (possible states might be booleans/integers/enums, etc.),
@@ -76,6 +77,14 @@ import static com.uprfvx.random.settings.SettingUtils.*;
  * <br><br>
  */
 public class Settings {
+
+    // == On Custom Player Graphics (CPGs) ==
+    // CPGs are weird in relation to the Settings.
+    // There are other Settings that depend on external/data files, like Trainer Name and Move Name randomization.
+    // These settings are not directly impacted though, only their outcomes.
+    // With CPGs, *the possible values* depend on the data files. Not just on other settings, or the RomHandler.
+    // It should also be possible to set a CPG when loading a preset file, a trait not shared with any current option.
+    // These traits make CPGs awkward, and thus they are currently not included here.
 
     public static final List<SettingDefinition<? extends Serializable>> ALL_SETTINGS;
     public static final List<SettingDefinition<? extends Serializable>> REMOVED_SETTINGS;
@@ -236,8 +245,6 @@ public class Settings {
         // *** GRAPHICS ***
         //Pokemon Palettes
         RANDOMIZE_SPECIES_PALETTES, PALETTES_FOLLOW_TYPES, PALETTES_FOLLOW_EVOLUTIONS, PALETTES_SHINY_FROM_NORMAL,
-        //Custom Player Graphics
-        //TODO: determine how we're handling these
 
     }
 
@@ -2045,9 +2052,6 @@ public class Settings {
                     .prerequisite(Name.RANDOMIZE_SPECIES_PALETTES, matchesEnum(SpeciesPalettesMod.RANDOM))
                     .supported(rh -> rh.hasPokemonPaletteSupport() && notOfGeneration(1).test(rh))
                     .build()
-
-            // TODO: what to do with CPGs? Should they be included here?
-            //  Presumably they'd need a choice-of-emergent-strings SettingDefinition.
     );
 
     //endregion graphics

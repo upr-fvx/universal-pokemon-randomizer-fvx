@@ -133,6 +133,8 @@ public class RandomizerCoordinator {
      * @param seed The seed to use for everything random. If null, the seed itself will be randomly picked.<br>
      *             Note that normal use expects this to be non-null only when mode==RandomizeMode.LOAD_PRESET.
      *             Having the ability to set a seed for all modes is left as an option for testing.
+     * @param cpg The {@link CustomPlayerGraphics} to be used. Must be compatible with {@code romHandler}.
+     *            Can be null to represent no CustomPlayerGraphics being used.
      * @param mode The {@link RandomizeMode} decides what kind of randomization is being done.
      * @param batchCount The number of games to randomize.
      * @param batchCountNameOffset When naming batch files, they are enumerated counting up.
@@ -151,6 +153,7 @@ public class RandomizerCoordinator {
      */
     public void randomize(RomHandler romHandler, String baseFileName, boolean saveAsDirectory, boolean unloadGameOnSuccess,
                           SettingsManager settings, Long seed,
+                          CustomPlayerGraphics cpg,
                           RandomizeMode mode,
                           int batchCount, int batchCountNameOffset, boolean batchSaveLogs, String batchLogSuffix,
                           int expectedCheckValue,
@@ -165,9 +168,6 @@ public class RandomizerCoordinator {
         if (mode == RandomizeMode.LOAD_PRESET && seed == null) {
             System.out.println("seed must be non-null");
         }
-
-        // TODO: account for CPG
-        CustomPlayerGraphics cpg = null;
 
         int batchSize = mode == RandomizeMode.BATCH ? batchCount : 1;
 

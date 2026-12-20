@@ -52,6 +52,7 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 
 <!-- Features that don't fit in any of the GUI tabs go in "Misc.". Not to be confused with "Misc. Tweaks". -->
 ### Misc.
+- (Log) improved look of logged Level Caps. 
 - [The description of some miscellaneous feature (new or changed) here.]
 
 ## Bugfixes

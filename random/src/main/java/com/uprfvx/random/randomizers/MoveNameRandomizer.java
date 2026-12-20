@@ -133,7 +133,7 @@ public class MoveNameRandomizer extends Randomizer {
         usedMoveNames.clear();
         List<Move> moves = romHandler.getMoves();
         int maxNameLength = romHandler.getMaxMoveNameLength();
-        boolean useUpperCase = detectUpperCaseNames(moves.stream().map(mv -> mv.name).toList());
+        boolean useUpperCase = detectUpperCaseNames(moves.stream().filter(Objects::nonNull).map(mv -> mv.name).toList());
         for (Move mv : moves) {
             if (mv != null && mv.internalId != MoveIDs.struggle) {
                 String name = getRandomMoveName(mv, mv.type, maxNameLength);

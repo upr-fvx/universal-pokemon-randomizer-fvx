@@ -28,18 +28,24 @@ public class TextTable {
     private static final Cell EMPTY_CELL = new Cell("", Alignment.LEFT);
     private static final Cell NULL_CELL = new Cell("", Alignment.LEFT);
 
-    private static final String COLUMN_SEPARATOR = "|";
+    private static final String DEFAULT_COLUMN_SEPARATOR = "|";
 
     private final int columns;
     private final List<List<Cell>> data = new ArrayList<>();
     private final List<Alignment> colAlignments;
+    private final String columnSeparator;
 
     public TextTable(int columns) {
+        this(columns, DEFAULT_COLUMN_SEPARATOR);
+    }
+
+    public TextTable(int columns, String columnSeparator) {
         this.columns = columns;
         colAlignments = new ArrayList<>(columns);
         for (int col = 0; col < columns; col++) {
             colAlignments.add(Alignment.LEFT);
         }
+        this.columnSeparator = columnSeparator;
     }
 
     public void addRow(List<String> row) {
@@ -114,7 +120,7 @@ public class TextTable {
                 String fString = "%" + (c.a == Alignment.LEFT ? "-" : "") + colLengths[col] + "s";
                 sb.append(String.format(fString, row.get(col).s));
                 if (col != columns - 1) {
-                    sb.append(COLUMN_SEPARATOR);
+                    sb.append(columnSeparator);
                 }
             }
             sb.append(System.lineSeparator());

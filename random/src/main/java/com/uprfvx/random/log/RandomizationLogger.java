@@ -1048,11 +1048,13 @@ public class RandomizationLogger {
                 .toList();
 
         // Print trainers
+        TextTable table = new TextTable(2, " | ");
+        table.addRow("", getBS("Log.lvlc.levelCap"));
         for (Trainer t : orderedBosses) {
             int capLevel = getMaxGymLeaderLevel(t);
-            log.print(t.getFullDisplayName());
-            log.print(" - Level Cap: " + capLevel + "\n");
+            table.addRow(t.getFullDisplayName(), "" + capLevel);
         }
+        log.print(table);
 
         printSectionSeparator();
     }
@@ -1332,7 +1334,7 @@ public class RandomizationLogger {
 
     private void logMoveUpdates() {
         printSectionTitle("mu");
-        log.printf(getBS("Log.mu.description"), settings.get(Settings.Name.UPDATE_MOVES_TO_GENERATION));
+        log.printf(getBS("Log.mu.description"), (int) settings.get(Settings.Name.UPDATE_MOVES_TO_GENERATION));
 
         Map<Move, Map<MoveUpdateType, Update<Object>>> updates = moveUpdater.getUpdates();
         for (Map.Entry<Move, Map<MoveUpdateType, Update<Object>>> outer : updates.entrySet()) {
@@ -1370,7 +1372,7 @@ public class RandomizationLogger {
     private void logBaseStatsUpdates() {
         printSectionTitle("bsu");
         log.printf(getBS("Log.bsu.description"),
-                settings.get(Settings.Name.SPECIES_UPDATE_BASE_STATS_TO_GENERATION));
+                (int) settings.get(Settings.Name.SPECIES_UPDATE_BASE_STATS_TO_GENERATION));
 
         Map<Species, Map<BSUpdateType, Update<Integer>>> updates = speciesBSUpdater.getUpdates();
         for (Map.Entry<Species, Map<BSUpdateType, Update<Integer>>> outer : updates.entrySet()) {

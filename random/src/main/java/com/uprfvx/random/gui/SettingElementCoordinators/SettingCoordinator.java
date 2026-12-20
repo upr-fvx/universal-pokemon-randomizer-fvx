@@ -74,8 +74,19 @@ public abstract class SettingCoordinator<V extends Serializable, U extends UIMan
     protected void elementValueChanged() {
         V newValue = element.getDisplayValue();
         if (!newValue.equals(displayedValue)) {
-            manager.set(settingName, newValue);
-            displayedValue = newValue;
+            // This extra sanity check below should not matter most of the time.
+            // But e.g. at the time of writing settings with RangeLimitDefinition
+            // aren't otherwise covered by SettingCoordinator, nor do they have
+            // some other class to cover them.
+            // (In other words, this check is a hack to make them work,
+            //  without having to introduce a BiSettingCoordinator, or the like.
+            //  It doesn't hurt in other cases.) -- voliol 2026-12-20
+            if (manager.isValueEnabled(settingName, newValue)) {
+                manager.set(settingName, newValue);
+                displayedValue = newValue;
+            } else {
+                setValue(displayedValue);
+            }
         }
     }
 

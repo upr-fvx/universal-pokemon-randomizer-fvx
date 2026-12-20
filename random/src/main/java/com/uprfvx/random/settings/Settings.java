@@ -982,6 +982,7 @@ public class Settings {
                     Category.STARTER_BSTS,
                     Name.STARTERS_BST_MAXIMUM,
                     0, BaseStats.STAT_MAX * 6)
+                    .prerequisite(anyStarterIsRandomRestriction)
                     .supportedMaximums(overrideForGeneration(1, BaseStats.STAT_MAX * 5))
                     .build(),
             new RangeLimitDefinition.UpperLimitBuilder<>(
@@ -989,6 +990,7 @@ public class Settings {
                     Category.STARTER_BSTS,
                     Name.STARTERS_BST_MINIMUM,
                     0, BaseStats.STAT_MAX * 6)
+                    .prerequisite(anyStarterIsRandomRestriction)
                     .supportedMaximums(overrideForGeneration(1, BaseStats.STAT_MAX * 5))
                     .build(),
 

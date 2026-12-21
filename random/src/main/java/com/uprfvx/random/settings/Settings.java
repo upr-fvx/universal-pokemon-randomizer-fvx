@@ -1,5 +1,6 @@
 package com.uprfvx.random.settings;
 
+import com.uprfvx.random.Version;
 import com.uprfvx.random.settings.definitions.*;
 import com.uprfvx.random.settings.restrictions.*;
 import com.uprfvx.random.updaters.TypeEffectivenessUpdater;
@@ -11,7 +12,10 @@ import com.uprfvx.romio.gamedata.basestats.BaseStats;
 import com.uprfvx.romio.romhandlers.RomHandler;
 
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 import static com.uprfvx.random.settings.SettingUtils.*;
@@ -91,10 +95,11 @@ public class Settings {
     // It should also be possible to set a CPG when loading a preset file, a trait not shared with any current option.
     // These traits make CPGs awkward, and thus they are currently not included here.
 
+    /**
+     * Contains all {@link SettingDefinition}s supported by the Randomizer, but the removed ones.
+     * Those are in {@link #REMOVED_SETTINGS}.
+     */
     public static final List<SettingDefinition<? extends Serializable>> ALL_SETTINGS;
-    public static final List<SettingDefinition<? extends Serializable>> REMOVED_SETTINGS;
-    //When splitting a setting into multiple or changing its type, add the old version to the list of removed settings.
-    //This allows loading it with the correct data type so SettingsUpdater can convert it to the new setting(s).
 
     /**
      * Enumerates every setting used in the Randomizer.
@@ -251,6 +256,9 @@ public class Settings {
         //Pokemon Palettes
         RANDOMIZE_SPECIES_PALETTES, PALETTES_FOLLOW_TYPES, PALETTES_FOLLOW_EVOLUTIONS, PALETTES_SHINY_FROM_NORMAL,
 
+        // *** REMOVED ***
+        // (none here yet, fill in as needed)
+
     }
 
     public enum Category {
@@ -293,7 +301,10 @@ public class Settings {
         TYPE_EFFECTIVENESS,
 
         // *** GRAPHICS ***
-        SPECIES_PALETTES, CUSTOM_PLAYER_GRAPHICS;
+        SPECIES_PALETTES, CUSTOM_PLAYER_GRAPHICS,
+
+        // *** REMOVED ***
+        REMOVED;
 
         // ****** Supercategories ******/
         public static final List<Category> GENERAL = List.of(COSMETIC_OPTIONS, LIMIT_POKEMON, QUALITY_TWEAKS,
@@ -2075,9 +2086,30 @@ public class Settings {
         all.addAll(TYPES);
         all.addAll(GRAPHICS);
         ALL_SETTINGS = Collections.unmodifiableList(all);
-
-        List<SettingDefinition<?>> removed = new ArrayList<>();
-        REMOVED_SETTINGS = Collections.unmodifiableList(removed);
     }
 
+    /**
+     * Contains all {@link SettingDefinition}s for "removed" settings. These are no longer used, but need
+     * definitions to be loaded off old settings files.
+     * <br><br>
+     * When splitting a setting into multiple or changing its type, add the old version to this list.
+     * This allows loading it with the correct data type so {@link SettingsUpdater} can convert it
+     * to the new setting(s).<br>
+     * The better names should be used by non-removed settings. <b>E.g.</b>, when changing the type of a setting
+     * (call it {@code RANDOMIZE_FOO}), from Boolean to some enum type, let {@code RANDOMIZE_FOO}
+     * be the current enum-valued setting, and put {@code RANDOMIZE_FOO_BOOLEAN} in this list. Then use
+     * {@link SettingDefinition.Builder#previousVersionName(Name, Version) previousVersionName}
+     * to link the two, pointing from the current setting to the removed one.
+     * <br><br>
+     * Since all they need to be loaded is a name, a type, and a category, the definitions below should use
+     * {@link SimpleSettingDefinition}, with no prerequisites, supported predicates, or the like.<br>
+     * They ARE allowed a {@link SettingDefinition.Builder#previousVersionName(Name, Version) previousVersionName},
+     * to point to an even older version.<br>
+     * The category should be {@link Category#REMOVED}.
+     * <br><br>
+     * See also {@link #ALL_SETTINGS}.
+     */
+    public static final List<SettingDefinition<? extends Serializable>> REMOVED_SETTINGS = List.of(
+            // None here yet.
+    );
 }

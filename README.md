@@ -26,7 +26,7 @@ If you want to contribute something to the codebase, we recommended to create an
 
 [This page on the wiki](https://upr-fvx.github.io/universal-pokemon-randomizer-fvx/wikipages/building.html) explains how to set up to build/test locally. [This wiki page](https://upr-fvx.github.io/universal-pokemon-randomizer-fvx/wikipages/structure.html) explains the basic structure of the code.
 
-If you are adding a new setting, make sure you follow the new setting checklist in the root folder of the repository.
+If you are adding a new setting, [this wiki page](https://upr-fvx.github.io/universal-pokemon-randomizer-fvx/wikipages/adding_setting.html) explains how, and [this one](https://upr-fvx.github.io/universal-pokemon-randomizer-fvx/wikipages/new_setting_checklist.html) provides a checklist to go through.
 
 ### What is a good fit for the Randomizer?
 

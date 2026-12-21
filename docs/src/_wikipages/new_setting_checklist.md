@@ -1,14 +1,21 @@
-If you are implementing a new setting, make sure you have added it
-(or confirmed that it's unnecessary to add) to all the following location:
+---
+name: New Setting Checklist
+---
 
+This page is for developers of the Randomizer.
+
+If you are implementing a new setting, make sure you have added it (or confirmed that it's unnecessary to add) to all the following locations. If this is your first time implementing a setting, [start by reading this guide]({{ site.baseurl }}/wikipages/adding_setting.html).
+
+Hint: The list can be copied to a Pull Request to keep track of what is done or to argue for what things do not have to be done.
+
+[TODO: the below list is all wrong/outdated, needs to be updated]
+
+```
 ### Settings.java:
-* [ ] setting definition (variable and/or enum state)
-* [ ] accessors (get, set) (if new variable)
-* [ ] `toStringWithoutVersion`
-* [ ] `fromStringWithoutVersion`
-* [ ] `LENGTH_OF_SETTINGS_DATA` if adding a new byte
+* [ ] setting name (add a value to the Settings.Name enum)
+* [ ] setting definition (using the setting name above, )
 ### RandomizerGUI.form:
-* [ ] add GUI element to select setting (not necessary if combobox option?)
+* [ ] add GUI element to select setting
 ### Bundle.properties:
 * [ ] strings for setting label & tooltip
 ### RandomizerGUI.java:
@@ -38,6 +45,4 @@ If you are implementing a new setting, make sure you have added it
 * [ ] Add yourself to the "Thanks to" section, at the top of the same file.
 * [ ] If necessary, also add others to the "Thanks to" section (who submitted the issue you're solving, drew the CPG sprites, etc.).
 * [ ] If necessary, update affected pages in / add new pages to the wiki in `docs/src/_wikipages/`.
-
-Hint: Above list can be copied to a Pull Request to keep track of what is done
-or to argue for what things do not have to be done.
+```

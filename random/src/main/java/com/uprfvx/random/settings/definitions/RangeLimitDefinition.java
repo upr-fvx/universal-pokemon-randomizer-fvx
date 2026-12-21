@@ -17,6 +17,12 @@ import java.util.function.Predicate;
  */
 public class RangeLimitDefinition<N extends Number & Comparable<N>> extends NumericSettingDefinition<N> {
 
+    //TODO: There was a bug allowing the GUI-side spinners to exceed the min/max bounds
+    // defined by the other end of the range. (I'm not sure the exact details; Voliol found and fixed it.)
+    // This has now been prevented on the GUI side, but it was probably happening due to a bug on the Setting side.
+    // This should be investigated and fixed if possible (and if indeed there is anything to fix).
+    // --foxoftheasterisk, Dec 20 2026.
+
     public static abstract class Builder<B extends Builder<B, N>, N extends Number & Comparable<N>>
             extends SettingDefinition.Builder<B, N> {
 

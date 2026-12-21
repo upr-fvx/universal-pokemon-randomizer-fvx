@@ -28,6 +28,12 @@ public class SettingsUpdater {
         // if (versionID < Version.[SPECIFIC_VERSION].id) {
         //     [do the update here]
         // }
+
+        // Removed settings are appropriately used above, but they shouldn't make it into
+        // a fully updated SettingsManager.
+        for (SettingDefinition<?> removed : Settings.REMOVED_SETTINGS) {
+            sm.automaticReset(removed.getName());
+        }
     }
 
 }

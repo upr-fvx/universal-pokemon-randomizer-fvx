@@ -610,8 +610,8 @@ public class SettingsManager {
     /**
      * Given a {@link Settings.Name}, and a version ID, returns the Name of the SettingDefinition that
      * used the given Name in the corresponding version.<br>
-     * Presumably, the Name returned is either the one given, or the Name of a "removed" setting.<br>
-     * Relevant to make it possible to reuse Names, preventing removed settings from keeping the better Names.
+     * Presumably, the Name returned is either the one given, or the Name of a historical setting.<br>
+     * Relevant to make it possible to reuse Names, preventing historical settings from keeping the better Names.
      */
     private Name getNameForVersionID(Name name, int versionID) {
         SettingDefinition<?> definition = getTypedDefinition(name);

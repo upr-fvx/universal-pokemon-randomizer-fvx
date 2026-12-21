@@ -29,10 +29,10 @@ public class SettingsUpdater {
         //     [do the update here]
         // }
 
-        // Removed settings are appropriately used above, but they shouldn't make it into
+        // Historical settings are appropriately used above, but they shouldn't make it into
         // a fully updated SettingsManager.
-        for (SettingDefinition<?> removed : Settings.REMOVED_SETTINGS) {
-            sm.automaticReset(removed.getName());
+        for (SettingDefinition<?> historical : Settings.HISTORICAL_SETTINGS) {
+            sm.automaticReset(historical.getName());
         }
     }
 

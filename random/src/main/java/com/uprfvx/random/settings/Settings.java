@@ -85,8 +85,6 @@ import static com.uprfvx.random.settings.SettingUtils.*;
  */
 public class Settings {
 
-    // TODO: figure out how to best document the usage of / REMOVED_SETTINGS in this class.
-
     // == On Custom Player Graphics (CPGs) ==
     // CPGs are weird in relation to the Settings.
     // There are other Settings that depend on external/data files, like Trainer Name and Move Name randomization.
@@ -96,8 +94,8 @@ public class Settings {
     // These traits make CPGs awkward, and thus they are currently not included here.
 
     /**
-     * Contains all {@link SettingDefinition}s supported by the Randomizer, but the removed ones.
-     * Those are in {@link #REMOVED_SETTINGS}.
+     * Contains all {@link SettingDefinition}s supported by the Randomizer, but the "historical" ones.
+     * Those are in {@link #HISTORICAL_SETTINGS}.
      */
     public static final List<SettingDefinition<? extends Serializable>> ALL_SETTINGS;
 
@@ -106,7 +104,7 @@ public class Settings {
      */
     public enum Name {
         //Note: Names may be rearranged without issue, but after release they should not be changed or removed from this list.
-        //If you must rename a setting, keep the old Name in the enum and add it to REMOVED_SETTINGS.
+        //If you must rename a setting, keep the old Name in the enum and add it to HISTORICAL_SETTINGS.
 
         // *** GENERAL ***
         //Cosmetic options
@@ -256,7 +254,7 @@ public class Settings {
         //Pokemon Palettes
         RANDOMIZE_SPECIES_PALETTES, PALETTES_FOLLOW_TYPES, PALETTES_FOLLOW_EVOLUTIONS, PALETTES_SHINY_FROM_NORMAL,
 
-        // *** REMOVED ***
+        // *** HISTORICAL ***
         // (none here yet, fill in as needed)
 
     }
@@ -303,8 +301,8 @@ public class Settings {
         // *** GRAPHICS ***
         SPECIES_PALETTES, CUSTOM_PLAYER_GRAPHICS,
 
-        // *** REMOVED ***
-        REMOVED;
+        // *** HISTORICAL ***
+        HISTORICAL;
 
         // ****** Supercategories ******/
         public static final List<Category> GENERAL = List.of(COSMETIC_OPTIONS, LIMIT_POKEMON, QUALITY_TWEAKS,
@@ -2089,27 +2087,27 @@ public class Settings {
     }
 
     /**
-     * Contains all {@link SettingDefinition}s for "removed" settings. These are no longer used, but need
+     * Contains all {@link SettingDefinition}s for "historical" settings. These are no longer used, but need
      * definitions to be loaded off old settings files.
      * <br><br>
      * When splitting a setting into multiple or changing its type, add the old version to this list.
      * This allows loading it with the correct data type so {@link SettingsUpdater} can convert it
      * to the new setting(s).<br>
-     * The better names should be used by non-removed settings. <b>E.g.</b>, when changing the type of a setting
+     * The better names should be used by non-historical/current settings. <b>E.g.</b>, when changing the type of a setting
      * (call it {@code RANDOMIZE_FOO}), from Boolean to some enum type, let {@code RANDOMIZE_FOO}
      * be the current enum-valued setting, and put {@code RANDOMIZE_FOO_BOOLEAN} in this list. Then use
      * {@link SettingDefinition.Builder#previousVersionName(Name, Version) previousVersionName}
-     * to link the two, pointing from the current setting to the removed one.
+     * to link the two, pointing from the current setting to the historical one.
      * <br><br>
      * Since all they need to be loaded is a name, a type, and a category, the definitions below should use
      * {@link SimpleSettingDefinition}, with no prerequisites, supported predicates, or the like.<br>
      * They ARE allowed a {@link SettingDefinition.Builder#previousVersionName(Name, Version) previousVersionName},
      * to point to an even older version.<br>
-     * The category should be {@link Category#REMOVED}.
+     * The category should be {@link Category#HISTORICAL}.
      * <br><br>
      * See also {@link #ALL_SETTINGS}.
      */
-    public static final List<SettingDefinition<? extends Serializable>> REMOVED_SETTINGS = List.of(
+    public static final List<SettingDefinition<? extends Serializable>> HISTORICAL_SETTINGS = List.of(
             // None here yet.
     );
 }

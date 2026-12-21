@@ -165,9 +165,9 @@ class SettingsIniEntry extends IniEntry {
                 return setting.getType();
             }
         }
-        for (SettingDefinition<?> removed : Settings.REMOVED_SETTINGS) {
-            if (removed.getName().equals(name)) {
-                return removed.getType();
+        for (SettingDefinition<?> historical : Settings.HISTORICAL_SETTINGS) {
+            if (historical.getName().equals(name)) {
+                return historical.getType();
             }
         }
         throw new IllegalArgumentException("No such setting: " + name);

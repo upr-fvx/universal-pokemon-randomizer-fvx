@@ -1165,16 +1165,16 @@ public class RandomizerGUI implements RandomizerUI {
                 associateSpinSlider(Name.TMS_GOOD_DAMAGING_PERCENT, tmmForceGoodDamagingSpinSlider,
                         tmmForceGoodDamagingCheckBox),
                 //--Compatibility
-                associateButtonSet(Name.RANDOMIZE_TM_AND_HM_COMPATABILITY,
+                associateButtonSet(Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY,
                         Map.of(
                                 TMsHMsCompatibilityMod.UNCHANGED, thcUnchangedRadioButton,
                                 TMsHMsCompatibilityMod.RANDOM_PREFER_TYPE, thcRandomPreferSameTypeRadioButton,
                                 TMsHMsCompatibilityMod.COMPLETELY_RANDOM, thcRandomCompletelyRadioButton,
                                 TMsHMsCompatibilityMod.FULL, thcFullCompatibilityRadioButton
                         )),
-                associateCheckBox(Name.TM_COMPATABILITY_LEVEL_UP_SANITY, thcLevelupMoveSanityCheckBox),
-                associateCheckBox(Name.TM_COMPATABILITY_FOLLOW_EVOLUTIONS, thcFollowEvolutionsCheckBox),
-                associateCheckBox(Name.TMS_FULL_HM_COMPATABILITY, thcFullHMCompatibilityCheckBox),
+                associateCheckBox(Name.TM_COMPATIBILITY_LEVEL_UP_SANITY, thcLevelupMoveSanityCheckBox),
+                associateCheckBox(Name.TM_COMPATIBILITY_FOLLOW_EVOLUTIONS, thcFollowEvolutionsCheckBox),
+                associateCheckBox(Name.TMS_FULL_HM_COMPATIBILITY, thcFullHMCompatibilityCheckBox),
 
                 //Tutors
                 associateButtonSet(Name.RANDOMIZE_TUTOR_MOVES,
@@ -1187,15 +1187,15 @@ public class RandomizerGUI implements RandomizerUI {
                 associateSpinSlider(Name.TUTORS_GOOD_DAMAGING_PERCENT, mtmForceGoodDamagingSpinSlider,
                         mtmForceGoodDamagingCheckBox),
                 //--Compatibility
-                associateButtonSet(Name.RANDOMIZE_TUTOR_COMPATABILITY,
+                associateButtonSet(Name.RANDOMIZE_TUTOR_COMPATIBILITY,
                         Map.of(
                                 MoveTutorsCompatibilityMod.UNCHANGED, mtcUnchangedRadioButton,
                                 MoveTutorsCompatibilityMod.RANDOM_PREFER_TYPE, mtcRandomPreferSameTypeRadioButton,
                                 MoveTutorsCompatibilityMod.COMPLETELY_RANDOM, mtcRandomCompletelyRadioButton,
                                 MoveTutorsCompatibilityMod.FULL, mtcFullCompatibilityRadioButton
                         )),
-                associateCheckBox(Name.TUTOR_COMPATABILITY_LEVEL_UP_SANITY, mtcLevelupMoveSanityCheckBox),
-                associateCheckBox(Name.TUTOR_COMPATABILITY_FOLLOW_EVOLUTIONS, mtcFollowEvolutionsCheckBox),
+                associateCheckBox(Name.TUTOR_COMPATIBILITY_LEVEL_UP_SANITY, mtcLevelupMoveSanityCheckBox),
+                associateCheckBox(Name.TUTOR_COMPATIBILITY_FOLLOW_EVOLUTIONS, mtcFollowEvolutionsCheckBox),
 
                 // *** Items ***
                 //General

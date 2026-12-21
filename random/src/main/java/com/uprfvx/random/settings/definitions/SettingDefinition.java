@@ -52,7 +52,7 @@ public abstract class SettingDefinition<V extends Serializable> {
         /**
          * Alias of {@link #prerequisite(SettingRestriction) prerequisite}
          * ({@link SimpleSettingRestriction#SimpleSettingRestriction(com.uprfvx.random.settings.Settings.Name, Predicate)
-         * new SimpleSettingRestriction(String, Predicate)}).
+         * new SimpleSettingRestriction(Settings.Name, Predicate)}).
          */
         public <V2 extends Serializable> B prerequisite(Settings.Name name, Predicate<V2> desiredState) {
             this.prerequisite = new SimpleSettingRestriction<>(name, desiredState);
@@ -312,5 +312,18 @@ public abstract class SettingDefinition<V extends Serializable> {
      */
     public Class<? extends Serializable> getType() {
         return type;
+    }
+
+    /**
+     * Returns the name of this SettingDefinition, or the name of the previous version of this SettingDefinition,
+     * if {@code versionID} is old enough.<br>
+     * This is not recursive.
+     */
+    public Settings.Name getNameForVersionID(int versionID) {
+        if (previousVersionName == null || previousVersionName.lastVersionUsedIn().id < versionID) {
+            return name;
+        } else {
+            return previousVersionName.name();
+        }
     }
 }

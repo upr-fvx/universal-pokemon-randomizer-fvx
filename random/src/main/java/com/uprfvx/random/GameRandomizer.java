@@ -498,7 +498,7 @@ public class GameRandomizer {
         // 4. Full HM compatibility
         // 5. Copy to cosmetic forms
 
-        Settings.TMsHMsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TM_AND_HM_COMPATABILITY);
+        Settings.TMsHMsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY);
         switch (mod) {
             case COMPLETELY_RANDOM:
             case RANDOM_PREFER_TYPE:
@@ -508,14 +508,14 @@ public class GameRandomizer {
                 tmhmtCompRandomizer.fullTMHMCompatibility();
         }
 
-        if (settings.get(Settings.Name.TM_COMPATABILITY_LEVEL_UP_SANITY)) {
+        if (settings.get(Settings.Name.TM_COMPATIBILITY_LEVEL_UP_SANITY)) {
             tmhmtCompRandomizer.ensureTMCompatSanity();
-            if (settings.get(Settings.Name.TM_COMPATABILITY_FOLLOW_EVOLUTIONS)) {
+            if (settings.get(Settings.Name.TM_COMPATIBILITY_FOLLOW_EVOLUTIONS)) {
                 tmhmtCompRandomizer.ensureTMEvolutionSanity();
             }
         }
 
-        if (settings.get(Settings.Name.TMS_FULL_HM_COMPATABILITY)) {
+        if (settings.get(Settings.Name.TMS_FULL_HM_COMPATIBILITY)) {
             tmhmtCompRandomizer.fullHMCompatibility();
         }
 
@@ -541,7 +541,7 @@ public class GameRandomizer {
             // 2. Ensure levelup move sanity
             // 3. Follow evolutions
             // 4. Copy to cosmetic forms
-            Settings.MoveTutorsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TUTOR_COMPATABILITY);
+            Settings.MoveTutorsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TUTOR_COMPATIBILITY);
             switch (mod) {
                 case COMPLETELY_RANDOM:
                 case RANDOM_PREFER_TYPE:
@@ -551,9 +551,9 @@ public class GameRandomizer {
                     tmhmtCompRandomizer.fullMoveTutorCompatibility();
             }
 
-            if (settings.get(Settings.Name.TUTOR_COMPATABILITY_LEVEL_UP_SANITY)) {
+            if (settings.get(Settings.Name.TUTOR_COMPATIBILITY_LEVEL_UP_SANITY)) {
                 tmhmtCompRandomizer.ensureMoveTutorCompatSanity();
-                if (settings.get(Settings.Name.TUTOR_COMPATABILITY_FOLLOW_EVOLUTIONS)) {
+                if (settings.get(Settings.Name.TUTOR_COMPATIBILITY_FOLLOW_EVOLUTIONS)) {
                     tmhmtCompRandomizer.ensureMoveTutorEvolutionSanity();
                 }
             }

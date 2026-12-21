@@ -295,7 +295,7 @@ public class SettingsStringConverter {
 
 
         // Byte 20: TMs and HMs
-        loadEnum(m, d, 20, Settings.Name.RANDOMIZE_TM_AND_HM_COMPATABILITY,
+        loadEnum(m, d, 20, Settings.Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY,
                 Map.of(
                         0, Settings.TMsHMsCompatibilityMod.COMPLETELY_RANDOM,
                         1, Settings.TMsHMsCompatibilityMod.RANDOM_PREFER_TYPE,
@@ -307,14 +307,14 @@ public class SettingsStringConverter {
                         3, Settings.TMMovesMod.RANDOM,
                         4, Settings.TMMovesMod.UNCHANGED
                 ));
-        loadBoolean(m, d, 20, 5, Settings.Name.TM_COMPATABILITY_LEVEL_UP_SANITY);
+        loadBoolean(m, d, 20, 5, Settings.Name.TM_COMPATIBILITY_LEVEL_UP_SANITY);
         loadBoolean(m, d, 20, 6, Settings.Name.TMS_KEEP_FIELD_MOVES);
 
 
         // Byte 21: TM and Tutor compatibility
-        loadBoolean(m, d, 21, 0, Settings.Name.TMS_FULL_HM_COMPATABILITY);
-        loadBoolean(m, d, 21, 1, Settings.Name.TM_COMPATABILITY_FOLLOW_EVOLUTIONS);
-        loadBoolean(m, d, 21, 2, Settings.Name.TUTOR_COMPATABILITY_FOLLOW_EVOLUTIONS);
+        loadBoolean(m, d, 21, 0, Settings.Name.TMS_FULL_HM_COMPATIBILITY);
+        loadBoolean(m, d, 21, 1, Settings.Name.TM_COMPATIBILITY_FOLLOW_EVOLUTIONS);
+        loadBoolean(m, d, 21, 2, Settings.Name.TUTOR_COMPATIBILITY_FOLLOW_EVOLUTIONS);
         // (21, 3--7) unused
 
 
@@ -327,7 +327,7 @@ public class SettingsStringConverter {
 
 
         // Byte 23: Move Tutors
-        loadEnum(m, d, 23, Settings.Name.RANDOMIZE_TUTOR_COMPATABILITY,
+        loadEnum(m, d, 23, Settings.Name.RANDOMIZE_TUTOR_COMPATIBILITY,
                 Map.of(
                         0, Settings.MoveTutorsCompatibilityMod.COMPLETELY_RANDOM,
                         1, Settings.MoveTutorsCompatibilityMod.RANDOM_PREFER_TYPE,
@@ -339,7 +339,7 @@ public class SettingsStringConverter {
                         3, Settings.MoveTutorMovesMod.RANDOM,
                         4, Settings.MoveTutorMovesMod.UNCHANGED
                 ));
-        loadBoolean(m, d, 23, 5, Settings.Name.TUTOR_COMPATABILITY_LEVEL_UP_SANITY);
+        loadBoolean(m, d, 23, 5, Settings.Name.TUTOR_COMPATIBILITY_LEVEL_UP_SANITY);
         loadBoolean(m, d, 23, 6, Settings.Name.TUTORS_KEEP_FIELD_MOVES);
 
 

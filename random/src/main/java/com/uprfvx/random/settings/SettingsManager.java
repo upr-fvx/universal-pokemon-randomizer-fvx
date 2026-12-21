@@ -594,6 +594,7 @@ public class SettingsManager {
 
             Map<Name, Serializable> nonDefaultSettings = entry.getSettingValues();
             for (Name name : nonDefaultSettings.keySet()) {
+                name = getNameForVersionID(name, entry.getVersionID());
                 batchSet(name, nonDefaultSettings.get(name));
             }
 
@@ -603,6 +604,22 @@ public class SettingsManager {
             return PopulateResults.success(entry.getVersionID(), entry.getROMName());
         } catch (IllegalArgumentException e) {
             return PopulateResults.failure(e);
+        }
+    }
+
+    /**
+     * Given a {@link Settings.Name}, and a version ID, returns the Name of the SettingDefinition that
+     * used the given Name in the corresponding version.<br>
+     * Presumably, the Name returned is either the one given, or the Name of a "removed" setting.<br>
+     * Relevant to make it possible to reuse Names, preventing removed settings from keeping the better Names.
+     */
+    private Name getNameForVersionID(Name name, int versionID) {
+        SettingDefinition<?> definition = getTypedDefinition(name);
+        Name nameForVersionID = definition.getNameForVersionID(versionID);
+        if (nameForVersionID == name) {
+            return name;
+        } else {
+            return getNameForVersionID(nameForVersionID, versionID);
         }
     }
 

@@ -75,8 +75,13 @@ import static com.uprfvx.random.settings.SettingUtils.*;
  * <br><br>
  * {@link SettingUtils} contains several helpful functions for convenience.
  * <br><br>
+ * <b>NOTE:</b> for backwards compatibility, the values in any of the "Mod" enums (e.g. {@link BSTMod})
+ * can not be renamed or removed. In case of attempting to load an old setting, its values must be valid,
+ * before going through {@link SettingsUpdater}.
  */
 public class Settings {
+
+    // TODO: figure out how to best document the usage of / REMOVED_SETTINGS in this class.
 
     // == On Custom Player Graphics (CPGs) ==
     // CPGs are weird in relation to the Settings.
@@ -217,13 +222,13 @@ public class Settings {
         // *** MOVE TEACHERS ***
         //TM Moves
         RANDOMIZE_TM_MOVES, TMS_BAN_OVERPOWERED, TMS_KEEP_FIELD_MOVES, TMS_GOOD_DAMAGING_PERCENT,
-        //TM And HM Compatability
-        RANDOMIZE_TM_AND_HM_COMPATABILITY, TM_COMPATABILITY_LEVEL_UP_SANITY, TM_COMPATABILITY_FOLLOW_EVOLUTIONS,
-        TMS_FULL_HM_COMPATABILITY,
+        //TM And HM Compatibility
+        RANDOMIZE_TM_AND_HM_COMPATIBILITY, TM_COMPATIBILITY_LEVEL_UP_SANITY, TM_COMPATIBILITY_FOLLOW_EVOLUTIONS,
+        TMS_FULL_HM_COMPATIBILITY,
         //Move Tutor Moves
         RANDOMIZE_TUTOR_MOVES, TUTORS_BAN_OVERPOWERED, TUTORS_KEEP_FIELD_MOVES, TUTORS_GOOD_DAMAGING_PERCENT,
-        //Move Tutor Compatability
-        RANDOMIZE_TUTOR_COMPATABILITY, TUTOR_COMPATABILITY_LEVEL_UP_SANITY, TUTOR_COMPATABILITY_FOLLOW_EVOLUTIONS,
+        //Move Tutor Compatibility
+        RANDOMIZE_TUTOR_COMPATIBILITY, TUTOR_COMPATIBILITY_LEVEL_UP_SANITY, TUTOR_COMPATIBILITY_FOLLOW_EVOLUTIONS,
 
         // *** ITEMS ***
         //General
@@ -279,7 +284,7 @@ public class Settings {
         WILD_GENERAL, WILD_REPLACEMENT_ZONE, WILD_TYPES, WILD_EVOLUTIONS, WILD_POST_TWEAKS, STATIC_ENCOUNTERS,
 
         // *** MOVE TEACHERS ***
-        TM_MOVES, TM_AND_HM_COMPATABILITY, MOVE_TUTOR_MOVES, MOVE_TUTOR_COMPATABILITY,
+        TM_MOVES, TM_AND_HM_COMPATIBILITY, MOVE_TUTOR_MOVES, MOVE_TUTOR_COMPATIBILITY,
 
         // *** ITEMS ***
         ITEMS_GENERAL, FIELD_ITEMS, SHOP_ITEMS_GENERAL, SPECIAL_SHOP_ITEMS, PICKUP_ITEMS,
@@ -301,8 +306,8 @@ public class Settings {
         public static final List<Category> MOVES_AND_MOVESETS = List.of(MOVE_TRAITS, SPECIES_MOVESETS);
         public static final List<Category> WILD_ENCOUNTERS = List.of(WILD_GENERAL, WILD_REPLACEMENT_ZONE, WILD_TYPES,
                 WILD_EVOLUTIONS, WILD_POST_TWEAKS, STATIC_ENCOUNTERS);
-        public static final List<Category> MOVE_TEACHERS = List.of(TM_MOVES, TM_AND_HM_COMPATABILITY, MOVE_TUTOR_MOVES,
-                MOVE_TUTOR_COMPATABILITY);
+        public static final List<Category> MOVE_TEACHERS = List.of(TM_MOVES, TM_AND_HM_COMPATIBILITY, MOVE_TUTOR_MOVES,
+                MOVE_TUTOR_COMPATIBILITY);
         public static final List<Category> ITEMS = List.of(FIELD_ITEMS, SHOP_ITEMS_GENERAL, SPECIAL_SHOP_ITEMS,
                 PICKUP_ITEMS);
         public static final List<Category> TYPES = List.of(TYPE_EFFECTIVENESS);
@@ -1772,41 +1777,41 @@ public class Settings {
                     .build(),
 
             new SimpleSettingDefinition.Builder<>(
-                    Name.RANDOMIZE_TM_AND_HM_COMPATABILITY,
-                    Category.TM_AND_HM_COMPATABILITY,
+                    Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY,
+                    Category.TM_AND_HM_COMPATIBILITY,
                     TMsHMsCompatibilityMod.UNCHANGED)
                     .build(),
             new SimpleSettingDefinition.BooleanBuilder<>(
-                    Name.TM_COMPATABILITY_LEVEL_UP_SANITY,
-                    Category.TM_AND_HM_COMPATABILITY)
+                    Name.TM_COMPATIBILITY_LEVEL_UP_SANITY,
+                    Category.TM_AND_HM_COMPATIBILITY)
                     .prerequisite(
                             new MultiSettingRestriction(true, false,
                                     new SimpleSettingRestriction<>(Name.RANDOMIZE_SPECIES_MOVESETS,
                                             notMatchesEnum(MovesetsMod.UNCHANGED)),
                                     new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_MOVES,
                                             notMatchesEnum(TMMovesMod.UNCHANGED)),
-                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATABILITY,
+                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY,
                                             matchesEnum(TMsHMsCompatibilityMod.COMPLETELY_RANDOM)),
-                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATABILITY,
+                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY,
                                             matchesEnum(TMsHMsCompatibilityMod.RANDOM_PREFER_TYPE))))
                     .build(),
             new SimpleSettingDefinition.BooleanBuilder<>(
-                    Name.TM_COMPATABILITY_FOLLOW_EVOLUTIONS,
-                    Category.TM_AND_HM_COMPATABILITY)
+                    Name.TM_COMPATIBILITY_FOLLOW_EVOLUTIONS,
+                    Category.TM_AND_HM_COMPATIBILITY)
                     .prerequisite(
                             new MultiSettingRestriction(false, false,
                                     notEvolveEveryLevelRestriction,
                                     new MultiSettingRestriction(true, false,
-                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATABILITY,
+                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY,
                                                     matchesEnum(TMsHMsCompatibilityMod.COMPLETELY_RANDOM)),
-                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATABILITY,
+                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY,
                                                     matchesEnum(TMsHMsCompatibilityMod.RANDOM_PREFER_TYPE)),
-                                            new SimpleSettingRestriction<>(Name.TM_COMPATABILITY_LEVEL_UP_SANITY, isTrue))))
+                                            new SimpleSettingRestriction<>(Name.TM_COMPATIBILITY_LEVEL_UP_SANITY, isTrue))))
                     .build(),
             new SimpleSettingDefinition.BooleanBuilder<>(
-                    Name.TMS_FULL_HM_COMPATABILITY,
-                    Category.TM_AND_HM_COMPATABILITY)
-                    .prerequisite(Name.RANDOMIZE_TM_AND_HM_COMPATABILITY, notMatchesEnum(TMsHMsCompatibilityMod.FULL))
+                    Name.TMS_FULL_HM_COMPATIBILITY,
+                    Category.TM_AND_HM_COMPATIBILITY)
+                    .prerequisite(Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY, notMatchesEnum(TMsHMsCompatibilityMod.FULL))
                     .supported(rh -> rh.getHMCount() != 0)
                     .build(),
 
@@ -1839,38 +1844,38 @@ public class Settings {
                     .build(),
 
             new SimpleSettingDefinition.Builder<>(
-                    Name.RANDOMIZE_TUTOR_COMPATABILITY,
-                    Category.MOVE_TUTOR_COMPATABILITY,
+                    Name.RANDOMIZE_TUTOR_COMPATIBILITY,
+                    Category.MOVE_TUTOR_COMPATIBILITY,
                     MoveTutorsCompatibilityMod.UNCHANGED)
                     .supported(RomHandler::hasMoveTutors)
                     .build(),
             new SimpleSettingDefinition.BooleanBuilder<>(
-                    Name.TUTOR_COMPATABILITY_LEVEL_UP_SANITY,
-                    Category.MOVE_TUTOR_COMPATABILITY)
+                    Name.TUTOR_COMPATIBILITY_LEVEL_UP_SANITY,
+                    Category.MOVE_TUTOR_COMPATIBILITY)
                     .prerequisite(
                             new MultiSettingRestriction(true, false,
                                     new SimpleSettingRestriction<>(Name.RANDOMIZE_SPECIES_MOVESETS,
                                             notMatchesEnum(MovesetsMod.UNCHANGED)),
                                     new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_MOVES,
                                             notMatchesEnum(MoveTutorMovesMod.UNCHANGED)),
-                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATABILITY,
+                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATIBILITY,
                                             matchesEnum(MoveTutorsCompatibilityMod.COMPLETELY_RANDOM)),
-                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATABILITY,
+                                    new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATIBILITY,
                                             matchesEnum(MoveTutorsCompatibilityMod.RANDOM_PREFER_TYPE))))
                     .supported(RomHandler::hasMoveTutors)
                     .build(),
             new SimpleSettingDefinition.BooleanBuilder<>(
-                    Name.TUTOR_COMPATABILITY_FOLLOW_EVOLUTIONS,
-                    Category.MOVE_TUTOR_COMPATABILITY)
+                    Name.TUTOR_COMPATIBILITY_FOLLOW_EVOLUTIONS,
+                    Category.MOVE_TUTOR_COMPATIBILITY)
                     .prerequisite(
                             new MultiSettingRestriction(false, false,
                                     notEvolveEveryLevelRestriction,
                                     new MultiSettingRestriction(true, false,
-                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATABILITY,
+                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATIBILITY,
                                                     matchesEnum(MoveTutorsCompatibilityMod.COMPLETELY_RANDOM)),
-                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATABILITY,
+                                            new SimpleSettingRestriction<>(Name.RANDOMIZE_TUTOR_COMPATIBILITY,
                                                     matchesEnum(MoveTutorsCompatibilityMod.RANDOM_PREFER_TYPE)),
-                                            new SimpleSettingRestriction<>(Name.TUTOR_COMPATABILITY_LEVEL_UP_SANITY, isTrue))))
+                                            new SimpleSettingRestriction<>(Name.TUTOR_COMPATIBILITY_LEVEL_UP_SANITY, isTrue))))
                     .supported(RomHandler::hasMoveTutors)
                     .build()
     );

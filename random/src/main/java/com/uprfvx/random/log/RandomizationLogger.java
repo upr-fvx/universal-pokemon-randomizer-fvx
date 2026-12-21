@@ -883,10 +883,10 @@ public class RandomizationLogger {
 
     private void logTMHMCompatibility() {
         printSectionTitle("tmc");
-        if (settings.get(Settings.Name.TMS_FULL_HM_COMPATABILITY)) {
+        if (settings.get(Settings.Name.TMS_FULL_HM_COMPATIBILITY)) {
             log.printf(getBS("Log.tmc.fullHM"));
         }
-        Settings.TMsHMsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TM_AND_HM_COMPATABILITY);
+        Settings.TMsHMsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TM_AND_HM_COMPATIBILITY);
         if (mod == Settings.TMsHMsCompatibilityMod.FULL) {
             log.printf(getBS("Log.tmc.full"));
         } else if (mod != Settings.TMsHMsCompatibilityMod.UNCHANGED) {
@@ -904,7 +904,7 @@ public class RandomizationLogger {
         List<Move> tmHMs = romHandler.getTMMoves()
                 .stream().map(moveData::get)
                 .collect(Collectors.toList());
-        if (!(boolean) settings.get(Settings.Name.TMS_FULL_HM_COMPATABILITY)) {
+        if (!(boolean) settings.get(Settings.Name.TMS_FULL_HM_COMPATIBILITY)) {
             romHandler.getHMMoves()
                     .stream().map(moveData::get)
                     .forEach(tmHMs::add);
@@ -1004,7 +1004,7 @@ public class RandomizationLogger {
 
     private void logMoveTutorCompatibility() {
         printSectionTitle("mtc");
-        Settings.MoveTutorsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TUTOR_COMPATABILITY);
+        Settings.MoveTutorsCompatibilityMod mod = settings.get(Settings.Name.RANDOMIZE_TUTOR_COMPATIBILITY);
         if (mod == Settings.MoveTutorsCompatibilityMod.FULL) {
             log.printf(getBS("Log.mtc.full"));
         } else {

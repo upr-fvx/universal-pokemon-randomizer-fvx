@@ -141,6 +141,11 @@ class SettingsIniEntry extends IniEntry {
      * (Boolean, Integer, or Enum), or if an Integer or Enum value is invalid.
      */
     private Serializable parseSettingValue(Settings.Name name, String toParse) {
+        if (getVersionID() == 0) {
+            throw new IllegalStateException("version id must be written before any setting value");
+        }
+        name = getNameForVersionID(name, getVersionID());
+
         Class<?> type = getSettingType(name);
         Serializable value;
         if (type.equals(Boolean.class)) {
@@ -157,6 +162,33 @@ class SettingsIniEntry extends IniEntry {
             throw new IllegalArgumentException("Parsing not defined for the type of setting: " + name);
         }
         return value;
+    }
+
+    /**
+     * Given a {@link Settings.Name}, and a version ID, returns the Name of the SettingDefinition that
+     * used the given Name in the corresponding version.<br>
+     * Presumably, the Name returned is either the one given, or the Name of a historical setting.<br>
+     * Relevant to make it possible to reuse Names, preventing historical settings from keeping the better Names.
+     */
+    private Settings.Name getNameForVersionID(Settings.Name name, int versionID) {
+        SettingDefinition<?> definition = getSettingDefinition(name);
+        Settings.Name nameForVersionID = definition.getNameForVersionID(versionID);
+        if (nameForVersionID == name) {
+            return name;
+        } else {
+            return getNameForVersionID(nameForVersionID, versionID);
+        }
+    }
+
+    // These methods below are awkward, making the code O(#settingsInEntry * #ALL_SETTINGS)
+
+    private SettingDefinition<?> getSettingDefinition(Settings.Name name) {
+        for (SettingDefinition<?> setting : ALL_SETTINGS) {
+            if (setting.getName().equals(name)) {
+                return setting;
+            }
+        }
+        throw new IllegalArgumentException("No such setting: " + name);
     }
 
     private Class<? extends Serializable> getSettingType(Settings.Name name) {

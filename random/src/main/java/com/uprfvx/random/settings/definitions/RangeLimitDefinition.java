@@ -63,7 +63,7 @@ public class RangeLimitDefinition<N extends Number & Comparable<N>> extends Nume
                     minimum, maximum,
                     other, isLowerLimit,
                     supportedMinimums, supportedMaximums,
-                    restriction
+                    restriction, previousVersionName
             );
         }
     }
@@ -171,10 +171,11 @@ public class RangeLimitDefinition<N extends Number & Comparable<N>> extends Nume
                                    Settings.Name other, boolean islowerLimit,
                                    Function<RomHandler, N> supportedMinimums,
                                    Function<RomHandler, N> supportedMaximums,
-                                   RelativeValueRestriction<N> restriction) {
+                                   RelativeValueRestriction<N> restriction,
+                                   PreviousVersionName previousVersionName) {
         super(name, category, defaultValue, prerequisite, supported, variableDefaultValue, minimum, maximum,
                 null, null, supportedMinimums, supportedMaximums,
-                List.of(restriction));
+                List.of(restriction), previousVersionName);
 
         //uhh... wait, how do I pass down the dependency... I don't want to make a *fake* restriction...
 

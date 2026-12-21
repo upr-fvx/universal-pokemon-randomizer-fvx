@@ -65,7 +65,8 @@ public class NumericSettingDefinition<N extends Number & Comparable<N>> extends 
                     variableDefaultValue,
                     minimum, maximum,
                     restrictedMinimums, restrictedMaximums,
-                    supportedMinimums, supportedMaximums
+                    supportedMinimums, supportedMaximums,
+                    previousVersionName
             );
         }
     }
@@ -103,10 +104,11 @@ public class NumericSettingDefinition<N extends Number & Comparable<N>> extends 
                                        List<Pair<N, SettingRestriction>> restrictedMinimums,
                                        List<Pair<N, SettingRestriction>> restrictedMaximums,
                                        Function<RomHandler, N> supportedMinimums,
-                                       Function<RomHandler, N> supportedMaximums) {
+                                       Function<RomHandler, N> supportedMaximums,
+                                       PreviousVersionName previousVersionName) {
         this(name, category, defaultValue, prerequisite, supported, variableDefaultValue,
                 minimum, maximum, restrictedMinimums, restrictedMaximums, supportedMinimums, supportedMaximums,
-                composeSeconds(restrictedMinimums, restrictedMaximums)
+                composeSeconds(restrictedMinimums, restrictedMaximums), previousVersionName
         );
     }
 
@@ -118,10 +120,12 @@ public class NumericSettingDefinition<N extends Number & Comparable<N>> extends 
                                        List<Pair<N, SettingRestriction>> restrictedMaximums,
                                        Function<RomHandler, N> supportedMinimums,
                                        Function<RomHandler, N> supportedMaximums,
-                                       Collection<SettingRestriction> dependencies) {
+                                       Collection<SettingRestriction> dependencies,
+                                       PreviousVersionName previousVersionName) {
         super(name, category, defaultValue, prerequisite, supported, variableDefaultValue,
                 dependencies,
-                supportedMinimums != null || supportedMaximums != null
+                supportedMinimums != null || supportedMaximums != null,
+                previousVersionName
         );
 
         if (defaultValue.compareTo(minimum) < 0 || defaultValue.compareTo(maximum) > 0) {

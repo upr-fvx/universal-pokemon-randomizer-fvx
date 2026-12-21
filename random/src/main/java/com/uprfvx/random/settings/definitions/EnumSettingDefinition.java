@@ -43,7 +43,8 @@ public class EnumSettingDefinition<E extends Enum<E>> extends SettingDefinition<
                     defaultValue,
                     prerequisite, supported,
                     variableDefaultValue,
-                    restrictedStates, supportedStates
+                    restrictedStates, supportedStates,
+                    previousVersionName
             );
         }
     }
@@ -71,10 +72,11 @@ public class EnumSettingDefinition<E extends Enum<E>> extends SettingDefinition<
                                  SettingRestriction prerequisite, Predicate<RomHandler> supported,
                                  Function<RomHandler, E> variableDefaultValue,
                                  Map<E, SettingRestriction> restrictedStates,
-                                 Map<E, Predicate<RomHandler>> supportedStates) {
+                                 Map<E, Predicate<RomHandler>> supportedStates,
+                                 PreviousVersionName previousVersionName) {
         super(name, category, defaultValue, prerequisite, supported, variableDefaultValue,
                 restrictedStates != null ? restrictedStates.values() : null,
-                supportedStates != null);
+                supportedStates != null, previousVersionName);
         this.restrictions = restrictedStates;
         this.support = supportedStates;
     }

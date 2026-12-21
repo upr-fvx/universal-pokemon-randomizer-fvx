@@ -39,7 +39,8 @@ public class SpeciesIndexSettingDefinition extends NumericSettingDefinition<Inte
                     variableDefaultValue,
                     minimum, maximum,
                     restrictedMinimums, restrictedMaximums,
-                    supportedMinimums, supportedMaximums
+                    supportedMinimums, supportedMaximums,
+                    previousVersionName
             );
         }
     }
@@ -52,9 +53,10 @@ public class SpeciesIndexSettingDefinition extends NumericSettingDefinition<Inte
                                             List<Pair<Integer, SettingRestriction>> restrictedMinimums,
                                             List<Pair<Integer, SettingRestriction>> restrictedMaximums,
                                             Function<RomHandler, Integer> supportedMinimums,
-                                            Function<RomHandler, Integer> supportedMaximums) {
+                                            Function<RomHandler, Integer> supportedMaximums,
+                                            PreviousVersionName previousVersionName) {
         super(name, category, defaultValue, prerequisite, supported, variableDefaultValue, minimum, maximum,
-                restrictedMinimums, restrictedMaximums, supportedMinimums, supportedMaximums);
+                restrictedMinimums, restrictedMaximums, supportedMinimums, supportedMaximums, previousVersionName);
     }
 
     /*

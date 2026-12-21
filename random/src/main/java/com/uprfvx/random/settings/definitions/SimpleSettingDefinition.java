@@ -23,7 +23,8 @@ public class SimpleSettingDefinition<V extends Serializable> extends SettingDefi
                     name, category,
                     defaultValue,
                     prerequisite, supported,
-                    variableDefaultValue
+                    variableDefaultValue,
+                    previousVersionName
             );
         }
     }
@@ -40,9 +41,9 @@ public class SimpleSettingDefinition<V extends Serializable> extends SettingDefi
 
     protected SimpleSettingDefinition(Settings.Name name, Settings.Category category, V defaultValue,
                                    SettingRestriction prerequisite, Predicate<RomHandler> supported,
-                                      Function<RomHandler, V> variableDefaultValue) {
+                                   Function<RomHandler, V> variableDefaultValue, PreviousVersionName previousVersionName) {
         super(name, category, defaultValue, prerequisite, supported, variableDefaultValue,
-                null, false);
+                null, false, previousVersionName);
     }
 
     @Override

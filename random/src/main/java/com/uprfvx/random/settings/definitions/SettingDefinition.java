@@ -1,5 +1,6 @@
 package com.uprfvx.random.settings.definitions;
 
+import com.uprfvx.random.Version;
 import com.uprfvx.random.settings.Settings;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.random.settings.restrictions.SettingRestriction;
@@ -31,6 +32,7 @@ public abstract class SettingDefinition<V extends Serializable> {
         protected SettingRestriction prerequisite;
         protected Predicate<RomHandler> supported;
         protected Function<RomHandler, V> variableDefaultValue;
+        protected PreviousVersionName previousVersionName;
 
         protected Builder(Settings.Name name, Settings.Category category, V defaultValue) {
             this.name = name;
@@ -64,6 +66,11 @@ public abstract class SettingDefinition<V extends Serializable> {
 
         public B variableDefaultValue(Function<RomHandler, V> variableDefaultValue) {
             this.variableDefaultValue = variableDefaultValue;
+            return self();
+        }
+
+        public B previousVersionName(Settings.Name name, Version lastVersionUsedIn) {
+            this.previousVersionName = new PreviousVersionName(name, lastVersionUsedIn);
             return self();
         }
 
@@ -107,6 +114,17 @@ public abstract class SettingDefinition<V extends Serializable> {
     // so they can poll the values.
     private final boolean hasSupportRestrictions;
 
+    //Names a setting which is the previous version of this setting.
+    //This allows changing a setting's data type without having to change its name (by changing the old version's name).
+    //It can also be used to clarify that a setting's name has changed.
+    //If the setting has multiple previous versions, the named setting can also have a PreviousName.
+    protected record PreviousVersionName(Settings.Name name, Version lastVersionUsedIn) { }
+    private final PreviousVersionName previousVersionName;
+    //(Though unlikely, it could occur that, with branching versions, a setting might have two or more previous versions
+    // where one is not a previous version of the other.
+    // In this case this field would need to be converted to an array or List.
+    // Until and unless this actually happens, it can remain as is.)
+
     /**
      * Creates a new SettingDefinition.
      * @param name The setting's name.
@@ -123,13 +141,15 @@ public abstract class SettingDefinition<V extends Serializable> {
     public SettingDefinition(Settings.Name name, Settings.Category category, V defaultValue,
                              SettingRestriction prerequisite, Predicate<RomHandler> supported,
                              Function<RomHandler, V> variableDefaultValue,
-                             Collection<SettingRestriction> valueRestrictions, boolean hasValueSupportRestrictions) {
+                             Collection<SettingRestriction> valueRestrictions, boolean hasValueSupportRestrictions,
+                             PreviousVersionName previousVersionName) {
         this.name = name;
         this.category = category;
         this.defaultValue = defaultValue;
         type = defaultValue.getClass();
         this.prerequisite = prerequisite;
         this.supported = supported;
+        this.previousVersionName = previousVersionName;
         // TODO: make variableDefaultValue be used when relevant
         this.variableDefaultValue = variableDefaultValue == null ?
                 _ -> defaultValue : variableDefaultValue;

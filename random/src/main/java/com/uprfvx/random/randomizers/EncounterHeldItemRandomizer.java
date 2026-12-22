@@ -56,7 +56,9 @@ public class EncounterHeldItemRandomizer extends Randomizer {
                 }
             }
             
-            if (romHandler.hasDarkGrassHeldItems() && pk.getGuaranteedHeldItem() == null) {
+            if (romHandler.hasDarkGrassHeldItems() && pk.getGuaranteedHeldItem() == null
+                    // Dark grass items never appear if the species doesn't have common/rare items as well
+                    && (pk.getCommonHeldItem() != null || pk.getRareHeldItem() != null)) {
                 double dgDecision = random.nextDouble();
                 if (dgDecision < 0.5) {
                     // Yes, dark grass item

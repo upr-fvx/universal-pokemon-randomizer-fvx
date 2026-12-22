@@ -58,5 +58,6 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 - (GUI) Fixed GUI themes not being applied to all parts of the GUI, and the default theme not being used when first opening the program. (Issue #294)
 - Fixed starter type triangles not being chosen deterministically. (Pull Request #296)
 - (Gen 6) Fixed the list of randomizable field items being flooded with 200+ unused Potions.
+- (Gen 5) Fixed logs mentioning "dark grass items" that couldn't actually be found, when randomizing held items of Wild Pokémon. (Issue #302)
 - (Gen [N]) Fixed [...]. 
 - (GUI) Fixed [...].

@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.uprfvx.random.settings.Settings.ALL_SETTINGS;
-import static com.uprfvx.random.settings.Settings.REMOVED_SETTINGS;
+import static com.uprfvx.random.settings.Settings.HISTORICAL_SETTINGS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -52,7 +52,7 @@ public class SettingsTest {
 
         Set<Settings.Name> usedNames = new HashSet<>();
         usedNames.addAll(ALL_SETTINGS.stream().map(SettingDefinition::getName).collect(Collectors.toSet()));
-        usedNames.addAll(REMOVED_SETTINGS.stream().map(SettingDefinition::getName).collect(Collectors.toSet()));
+        usedNames.addAll(HISTORICAL_SETTINGS.stream().map(SettingDefinition::getName).collect(Collectors.toSet()));
 
         for (Settings.Name name : Settings.Name.values()) {
             if (!usedNames.contains(name)) {

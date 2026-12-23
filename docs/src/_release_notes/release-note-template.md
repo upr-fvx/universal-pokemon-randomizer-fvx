@@ -39,10 +39,7 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 ### Static Pokemon
 - (Gen 3) [The description of a changed feature here.]
 
-### Misc. Tweaks
-- (Gen 4+5) [The description of a misc. tweak addition or change here.]
-
-<!-- Features that don't fit in any of the GUI tabs go in "Misc.". Not to be confused with "Misc. Tweaks". -->
+<!-- Features that don't fit in any of the GUI tabs go in "Misc." -->
 ### Misc.
 - [The description of some miscellaneous feature (new or changed) here.]
 

@@ -41,7 +41,6 @@ public class RandomizerCLITest {
     public static void setupOutPath() throws IOException {
         if (!Files.exists(Path.of(OUT_DIR_PATH))) {
             Files.createDirectory(Path.of(OUT_DIR_PATH));
-            System.out.println("foobar");
         }
     }
 

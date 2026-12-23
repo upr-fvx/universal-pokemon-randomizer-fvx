@@ -23,6 +23,11 @@ public class TextTable {
             this.s = s;
             this.a = a;
         }
+
+        @Override
+        public String toString() {
+            return s;
+        }
     }
 
     private static final Cell EMPTY_CELL = new Cell("", Alignment.LEFT);
@@ -48,6 +53,10 @@ public class TextTable {
         this.columnSeparator = columnSeparator;
     }
 
+    /**
+     * Adds a row to the table, consisting of as many Strings as there are columns.
+     * @throws IllegalArgumentException if row.size() != columns
+     */
     public void addRow(List<String> row) {
         if (row.size() != columns) {
             throw new IllegalArgumentException("invalid row.size(); must be " + columns + ", was " + row.size());
@@ -60,6 +69,9 @@ public class TextTable {
         data.add(cellRow);
     }
 
+    /**
+     * Alias for {@link #addRow(List) addRow}({@link Arrays#asList(Object[])}).
+     */
     public void addRow(String... row) {
         addRow(Arrays.asList(row));
     }

@@ -19,15 +19,14 @@ import com.uprfvx.romio.romhandlers.RomHandler;
 
 import java.io.PrintStream;
 import java.util.*;
-import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class RandomizationLogger {
 
-    // TODO: include full (non-default) settings
-
-    private static final int TM_COMP_ROW_WIDTH = 5;
+    private static final int TM_COMP_COLUMN_COUNT = 5;
     private static final int TYPE_NAME_LEN = 8;
 
     private final RandomSource randomSource;
@@ -703,7 +702,6 @@ public class RandomizationLogger {
             case RANDOM -> getBS("Log.sp.random");
         };
         log.printf(getBS("Log.sp.mode"), mode);
-        //TODO: should this make note of other starter restrictions (evolutions, types, BSTs)?
 
         List<Species> starters = romHandler.getStarters();
         List<Item> heldItems = romHandler.getStarterHeldItems();
@@ -893,7 +891,7 @@ public class RandomizationLogger {
             Map<Species, boolean[]> compat = romHandler.getTMHMCompatibility();
             List<Move> tmHMs = getTMHMs();
 
-            logCompatibility(compat, tmHMs, getBS("Log.tmc.byTMHM"), this::logCompTMHM);
+            logCompatibility(compat, tmHMs, getBS("Log.tmc.byTMHM"), this::getCompTMHMName);
         }
 
         printSectionSeparator();
@@ -913,66 +911,79 @@ public class RandomizationLogger {
     }
 
     private void logCompatibility(Map<Species, boolean[]> compat, List<Move> moves,
-                                  String byMoveString, BiConsumer<Integer, List<Move>> logCompMoveFun) {
+                                  String byMoveString, BiFunction<Integer, List<Move>, String> compMoveNameFun) {
+        logCompatibilityBySpecies(compat, moves, compMoveNameFun);
+        log.println();
+        logCompatibilityByMove(compat, moves, byMoveString, compMoveNameFun);
+    }
+
+    private void logCompatibilityBySpecies(Map<Species, boolean[]> compat, List<Move> moves,
+                                           BiFunction<Integer, List<Move>, String> compMoveNameFun) {
         log.printf(getBS("Log.tmc.bySpecies"));
         for (Map.Entry<Species, boolean[]> entry : compat.entrySet()) {
 
-            logCompSpecies(entry.getKey());
+            log.println(getCompSpeciesName(entry.getKey()));
 
+            int[] compatibleMoveIDs = IntStream.range(0, moves.size()).filter(i -> entry.getValue()[i + 1]).toArray();
+            int columnCount = Math.min(compatibleMoveIDs.length, TM_COMP_COLUMN_COUNT);
+
+            TextTable bySpeciesTable = new TextTable(columnCount, " | ");
             int j = 0;
-            for (int i = 0; i < moves.size(); i++) {
-                if (entry.getValue()[i + 1]) {
-                    if (j != 0) {
-                        log.print(", ");
-                    }
-                    if (j % TM_COMP_ROW_WIDTH == 0) {
-                        log.printf("%n\t");
-                    }
-                    logCompMoveFun.accept(i, moves);
-                    j++;
+            for (int compID : compatibleMoveIDs) {
+                bySpeciesTable.addCell(j, compMoveNameFun.apply(compID, moves));
+                j++;
+                if (j == TM_COMP_COLUMN_COUNT) {
+                    j = 0;
                 }
             }
-            log.println();
+            bySpeciesTable.evenOut();
+            log.println(bySpeciesTable);
         }
+    }
 
-        log.println();
+    private void logCompatibilityByMove(Map<Species, boolean[]> compat, List<Move> moves,
+                                        String byMoveString, BiFunction<Integer, List<Move>, String> compMoveNameFun) {
         log.printf(byMoveString);
         for (int i = 0; i < moves.size(); i++) {
 
-            logCompMoveFun.accept(i, moves);
+            log.println(compMoveNameFun.apply(i, moves));
 
+            int finalI = i;
+            List<Species> compatibleSpecies = compat.entrySet().stream()
+                    .filter(entry -> entry.getValue()[finalI + 1]).map(Map.Entry::getKey)
+                    .sorted().toList();
+            int columnCount = Math.min(compatibleSpecies.size(), TM_COMP_COLUMN_COUNT);
+
+            TextTable byMoveTable = new TextTable(columnCount, " | ");
             int j = 0;
-            for (Map.Entry<Species, boolean[]> entry : compat.entrySet()) {
-                if (entry.getValue()[i + 1]) {
-                    if (j != 0) {
-                        log.print(", ");
-                    }
-                    if (j % TM_COMP_ROW_WIDTH == 0) {
-                        log.printf("%n\t");
-                    }
-                    logCompSpecies(entry.getKey());
-                    j++;
+            for (Species comp : compatibleSpecies) {
+                String speciesName = getCompSpeciesName(comp);
+                byMoveTable.addCell(j, speciesName);
+                j++;
+                if (j == TM_COMP_COLUMN_COUNT) {
+                    j = 0;
                 }
             }
-            log.println();
+            byMoveTable.evenOut();
+            log.println(byMoveTable);
         }
     }
 
-    private void logCompSpecies(Species pk) {
-        log.printf("#%03d %s", pk.getBaseNumber(), pk.getFullName());
+    private String getCompSpeciesName(Species pk) {
+        return String.format("#%03d %s", pk.getBaseNumber(), pk.getFullName());
     }
 
-    private void logCompTMHM(int i, List<Move> tmHMs) {
+    private String getCompTMHMName(int i, List<Move> tmHMs) {
         int tmCount = romHandler.getTMCount();
         if (i < tmCount) {
-            log.printf(getBS("Log.tmc.tm"), i + 1, tmHMs.get(i).name);
+            return String.format(getBS("Log.tmc.tm"), i + 1, tmHMs.get(i).name);
         } else {
-            log.printf(getBS("Log.tmc.hm"), i + 1 - tmCount, tmHMs.get(i).name);
+            return String.format(getBS("Log.tmc.hm"), i + 1 - tmCount, tmHMs.get(i).name);
         }
     }
 
-    private void logCompTutorMove(int i, List<Move> tutorMoves) {
-        log.print(tutorMoves.get(i).name);
+    private String getCompTutorMoveName(int i, List<Move> tutorMoves) {
+        return tutorMoves.get(i).name;
     }
 
     private boolean shouldLogMoveTutorMoves() {
@@ -1014,7 +1025,7 @@ public class RandomizationLogger {
                     .stream().map(moveData::get)
                     .collect(Collectors.toList());
 
-            logCompatibility(compat, tutorMoves, getBS("Log.mtc.byTutorMove"), this::logCompTutorMove);
+            logCompatibility(compat, tutorMoves, getBS("Log.mtc.byTutorMove"), this::getCompTutorMoveName);
         }
         printSectionSeparator();
     }

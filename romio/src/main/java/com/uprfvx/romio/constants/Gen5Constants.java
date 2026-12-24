@@ -1303,9 +1303,17 @@ public class Gen5Constants {
             {ItemIDs.tm95, 10000},
     }).collect(Collectors.toMap(kv -> kv[0], kv -> kv[1]));
 
+    public static final int seasonCount = 4;
+    public static final int habitatTypeCount = 3;
+    /**
+     * Number of (season, habitat type) pair per habitat.
+     */
+    public static final int locationsPerHabitat = seasonCount * habitatTypeCount;
+    public static final int maxSpeciesPerHabitat = 30;
+    public static final int maxSpeciesPerHabitatLocation = 20;
+
     /* @formatter:off */
-    @SuppressWarnings("unused")
-    private static final int[][] habitatListEntries = {
+    public static final int[][] habitatListEntries = {
         { 104, 105 }, // Route 4
         { 124 }, // Route 15
         { 134 }, // Route 21

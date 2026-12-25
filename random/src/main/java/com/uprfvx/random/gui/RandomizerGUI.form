@@ -19,8 +19,6 @@
         </properties>
         <border type="none" title-resource-bundle="com/uprfvx/random/gui/Bundle" title-key="GUI.generalOptionsPanel.title">
           <font style="1"/>
-          <title-color color="-16777216"/>
-          <color color="-4473925"/>
         </border>
         <children>
           <component id="d9ef2" class="javax.swing.JCheckBox" binding="limitPokemonCheckBox">

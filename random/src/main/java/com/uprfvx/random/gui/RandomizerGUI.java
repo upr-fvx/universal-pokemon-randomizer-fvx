@@ -453,10 +453,10 @@ public class RandomizerGUI {
         romOpener.setExtraMemoryAvailable(usedLauncher);
 
         haveCheckedCustomNames = false;
-        attemptReadConfig();
         initExplicit();
         initTweaksPanel();
         initFileChooserDirectories();
+        attemptReadConfig();
 
         boolean canWrite = attemptWriteConfig();
         if (!canWrite) {
@@ -751,7 +751,7 @@ public class RandomizerGUI {
         }
 
         try {
-            javax.swing.UIManager.setLookAndFeel(theme.getLaf());
+            javax.swing.UIManager.setLookAndFeel(theme.getClassName());
             // All new components will use the UIManager's Laf automatically,
             // but the ones that are already present (i.e. GUI class attributes),
             // and are at the root of their component trees,
@@ -762,7 +762,7 @@ public class RandomizerGUI {
             );
             alreadyPresentRootComponents.forEach(SwingUtilities::updateComponentTreeUI);
 
-        } catch (UnsupportedLookAndFeelException ex) {
+        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(RandomizerGUI.class.getName()).log(java.util.logging.Level.SEVERE, null,
                     ex);
         }
@@ -4186,8 +4186,8 @@ public class RandomizerGUI {
             if (launcherInput.equals("please-use-the-launcher")) usedLauncher = true;
             SwingUtilities.invokeLater(() -> {
                 try {
-                    UIManager.setLookAndFeel(Theme.DEFAULT.getLaf());
-                } catch (UnsupportedLookAndFeelException e) {
+                    UIManager.setLookAndFeel(Theme.DEFAULT.getClassName());
+                } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
                     System.err.println("Could not find/use the default Look-and-Feel. " +
                             "The GUI might look weird as a consequence. " +
                             "Please report this bug if you see it.");

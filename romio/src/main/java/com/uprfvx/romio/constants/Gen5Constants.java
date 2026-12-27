@@ -1321,6 +1321,10 @@ public class Gen5Constants {
     public static final int locationsPerHabitat = seasonCount * habitatClassificationCount;
     public static final int maxSpeciesPerHabitat = 30;
     public static final int maxSpeciesPerHabitatLocation = 20;
+    /**
+     * Size in bytes of each habitat entry.
+     */
+    public static final int habitatEntrySize = 28;
 
     /* @formatter:off */
     public static final int[][] habitatListEntries = {

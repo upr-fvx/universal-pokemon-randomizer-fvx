@@ -12,7 +12,9 @@ public enum Theme {
     FLATLAF_LIGHT("FlatLaf (Light)", "com.formdev.flatlaf.FlatLightLaf"),
     FLATLAF_DARK("FlatLaf (Dark)", "com.formdev.flatlaf.FlatDarkLaf");
 
-    public static final Theme DEFAULT = METAL;
+    // Most System themes look better than Metal. GTK is sadly an exception.
+    public static final Theme DEFAULT =
+            SYSTEM.getClassName().equals("com.sun.java.swing.plaf.gtk.GTKLookAndFeel") ? METAL : SYSTEM;
 
     private final String uiName;
     private final boolean installed;

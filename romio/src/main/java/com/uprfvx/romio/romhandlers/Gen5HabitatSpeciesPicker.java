@@ -16,16 +16,16 @@ import java.util.TreeMap;
 public class Gen5HabitatSpeciesPicker {
 
     private final int maxSpeciesPerHabitat;
-    private final int maxSpeciesPerLocation;
+    private final int maxSpeciesPerSubhabitat;
     private final Map<Species, Entry> entryBySpecies = new HashMap<>();
 
     public Gen5HabitatSpeciesPicker() {
-        this(Gen5Constants.maxSpeciesPerHabitat, Gen5Constants.maxSpeciesPerHabitatLocation);
+        this(Gen5Constants.maxSpeciesPerHabitat, Gen5Constants.maxSpeciesPerSubhabitat);
     }
 
-    Gen5HabitatSpeciesPicker(int maxSpeciesPerHabitat, int maxSpeciesPerLocation) {
+    Gen5HabitatSpeciesPicker(int maxSpeciesPerHabitat, int maxSpeciesPerSubhabitat) {
         this.maxSpeciesPerHabitat = maxSpeciesPerHabitat;
-        this.maxSpeciesPerLocation = maxSpeciesPerLocation;
+        this.maxSpeciesPerSubhabitat = maxSpeciesPerSubhabitat;
     }
 
     public void add(Species species, int habitatClassification, int season, int weight) {
@@ -43,13 +43,13 @@ public class Gen5HabitatSpeciesPicker {
 
     public Map<Species, byte[]> getSlotsBySpecies() {
         SlotBySpeciesBuilder builder = new SlotBySpeciesBuilder();
-        List<Entry>[] entriesByLocation = getEntriesByLocation();
-        int maxIndex = Arrays.stream(entriesByLocation).mapToInt(Collection::size).max().orElse(0);
+        List<Entry>[] entriesBySubhabitat = getEntriesBySubhabitat();
+        int maxIndex = Arrays.stream(entriesBySubhabitat).mapToInt(Collection::size).max().orElse(0);
 
-        // Iterating across all locations in parallel to minimize bias towards particular locations
+        // Iterating across all subhabitats in parallel to minimize bias towards particular subhabitats
         outerLoop:
         for (int i = 0; i < maxIndex; i++) {
-            for (List<Entry> entries : entriesByLocation) {
+            for (List<Entry> entries : entriesBySubhabitat) {
                 if (i < entries.size()) {
                     Entry entry = entries.get(i);
                     if (builder.canAdd(entry)) {
@@ -66,27 +66,27 @@ public class Gen5HabitatSpeciesPicker {
         return builder.build();
     }
 
-    private List<Entry>[] getEntriesByLocation() {
+    private List<Entry>[] getEntriesBySubhabitat() {
         @SuppressWarnings("unchecked")
-        List<Entry>[] entriesByLocation = new List[Gen5Constants.locationsPerHabitat];
+        List<Entry>[] entriesBySubhabitat = new List[Gen5Constants.subhabitatsPerHabitat];
 
-        for (int i = 0; i < entriesByLocation.length; i++) {
-            entriesByLocation[i] = new ArrayList<>();
+        for (int i = 0; i < entriesBySubhabitat.length; i++) {
+            entriesBySubhabitat[i] = new ArrayList<>();
         }
 
         for (Entry entry : entryBySpecies.values()) {
             for (int i = 0; i < entry.slots.length; i++) {
                 if (entry.slots[i] != 0) {
-                    entriesByLocation[i].add(entry);
+                    entriesBySubhabitat[i].add(entry);
                 }
             }
         }
 
-        for (List<Entry> entries : entriesByLocation) {
+        for (List<Entry> entries : entriesBySubhabitat) {
             entries.sort(Entry.COMPARATOR);
         }
 
-        return entriesByLocation;
+        return entriesBySubhabitat;
     }
 
     private static class Entry {
@@ -96,7 +96,7 @@ public class Gen5HabitatSpeciesPicker {
                         .thenComparing(entry -> entry.species);
 
         private final Species species;
-        private final byte[] slots = new byte[Gen5Constants.locationsPerHabitat];
+        private final byte[] slots = new byte[Gen5Constants.subhabitatsPerHabitat];
         private int weight;
 
         public Entry(Species species) {
@@ -106,7 +106,7 @@ public class Gen5HabitatSpeciesPicker {
 
     private class SlotBySpeciesBuilder {
         private final Map<Species, byte[]> slotsBySpecies = new TreeMap<>();
-        private final int[] countByLocation = new int[Gen5Constants.locationsPerHabitat];
+        private final int[] countBySubhabitat = new int[Gen5Constants.subhabitatsPerHabitat];
 
         public boolean isFull() {
             return slotsBySpecies.size() >= maxSpeciesPerHabitat;
@@ -118,7 +118,7 @@ public class Gen5HabitatSpeciesPicker {
             }
 
             for (int i = 0; i < entry.slots.length; i++) {
-                if (entry.slots[i] != 0 && countByLocation[i] >= maxSpeciesPerLocation) {
+                if (entry.slots[i] != 0 && countBySubhabitat[i] >= maxSpeciesPerSubhabitat) {
                     return false;
                 }
             }
@@ -131,7 +131,7 @@ public class Gen5HabitatSpeciesPicker {
 
             for (int i = 0; i < entry.slots.length; i++) {
                 if (entry.slots[i] != 0) {
-                    countByLocation[i]++;
+                    countBySubhabitat[i]++;
                 }
             }
         }

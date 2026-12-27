@@ -1318,9 +1318,9 @@ public class Gen5Constants {
     /**
      * Number of (season, habitat classification) pair per habitat.
      */
-    public static final int locationsPerHabitat = seasonCount * habitatClassificationCount;
+    public static final int subhabitatsPerHabitat = seasonCount * habitatClassificationCount;
     public static final int maxSpeciesPerHabitat = 30;
-    public static final int maxSpeciesPerHabitatLocation = 20;
+    public static final int maxSpeciesPerSubhabitat = 20;
     /**
      * Size in bytes of each habitat entry.
      */

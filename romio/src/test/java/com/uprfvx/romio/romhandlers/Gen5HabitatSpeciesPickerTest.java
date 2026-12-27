@@ -31,7 +31,7 @@ public class Gen5HabitatSpeciesPickerTest {
     }
 
     @Test
-    public void respectsMaxSpeciesPerLocation() {
+    public void respectsMaxSpeciesPerSubhabitat() {
         Gen5HabitatSpeciesPicker picker = new Gen5HabitatSpeciesPicker(30, 2);
         picker.add(SPECIES[0], 0, 0, 3);
         picker.add(SPECIES[1], 0, 0, 2);

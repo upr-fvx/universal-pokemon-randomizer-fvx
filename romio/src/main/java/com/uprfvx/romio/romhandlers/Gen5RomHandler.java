@@ -896,18 +896,19 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         try {
             NARCArchive encounterNARC = readNARC(romEntry.getFile("WildPokemon"));
             Iterator<EncounterArea> areaIterator = encounterAreas.iterator();
+            int perSeasonEncounterDataLength = Gen5Constants.perSeasonEncounterDataLength;
             for (byte[] entry : encounterNARC.files) {
                 writeEncounterEntry(areaIterator, entry, 0);
-                if (entry.length > 232) {
+                if (entry.length > perSeasonEncounterDataLength) {
                     if (useTimeOfDay) {
                         for (int i = 1; i < 4; i++) {
-                            writeEncounterEntry(areaIterator, entry, i * 232);
+                            writeEncounterEntry(areaIterator, entry, i * perSeasonEncounterDataLength);
                         }
                     } else {
                         // copy for other 3 seasons
-                        System.arraycopy(entry, 0, entry, 232, 232);
-                        System.arraycopy(entry, 0, entry, 464, 232);
-                        System.arraycopy(entry, 0, entry, 696, 232);
+                        for (int i = 1; i < 4; i++) {
+                            System.arraycopy(entry, 0, entry, i * perSeasonEncounterDataLength, perSeasonEncounterDataLength);
+                        }
                     }
                 }
             }
@@ -918,45 +919,9 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
             this.updatePokedexAreaData(encounterNARC);
 
             // Habitat List
-            // disabled: habitat list changes cause a crash if too many entries for now.
-//            if (romEntry.getRomType() == Gen5Constants.Type_BW2) {
-//                 NARCArchive habitatNARC = readNARC(romEntry.getFile("HabitatList"));
-//                 for (int i = 0; i < habitatNARC.files.size(); i++) {
-//                 byte[] oldEntry = habitatNARC.files.get(i);
-//                 int[] encounterFiles = habitatListEntries[i];
-//                 Map<Pokemon, byte[]> pokemonHere = new TreeMap<Pokemon, byte[]>();
-//                 for (int encFile : encounterFiles) {
-//                 byte[] encEntry = encounterNARC.files.get(encFile);
-//                 if (encEntry.length > 232) {
-//                 for (int s = 0; s < 4; s++) {
-//                 addHabitats(encEntry, s * 232, pokemonHere, s);
-//                 }
-//                 } else {
-//                 for (int s = 0; s < 4; s++) {
-//                 addHabitats(encEntry, 0, pokemonHere, s);
-//                 }
-//                 }
-//                 }
-//                 // Make the new file
-//                 byte[] habitatEntry = new byte[10 + pokemonHere.size() * 28];
-//                 System.arraycopy(oldEntry, 0, habitatEntry, 0, 10);
-//                 habitatEntry[8] = (byte) pokemonHere.size();
-//                 // 28-byte entries for each pokemon
-//                 int num = -1;
-//                 for (Pokemon pkmn : pokemonHere.keySet()) {
-//                 num++;
-//                 writeWord(habitatEntry, 10 + num * 28, pkmn.getNumber());
-//                 byte[] slots = pokemonHere.get(pkmn);
-//                 System.arraycopy(slots, 0, habitatEntry, 12 + num * 28,
-//                 12);
-//                 }
-//                 // Save
-//                 habitatNARC.files.set(i, habitatEntry);
-//                 }
-//                 // Save habitat
-//                 this.writeNARC(romEntry.getFile("HabitatList"),
-//                 habitatNARC);
-//            }
+            if (romEntry.getRomType() == Gen5Constants.Type_BW2) {
+                updatePokedexHabitatList(encounterNARC);
+            }
         } catch (IOException e) {
             throw new RomIOException(e);
         }
@@ -1084,8 +1049,55 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         }
     }
 
-    @SuppressWarnings("unused")
-    private void addHabitats(byte[] entry, int startOffset, Map<Species, byte[]> pokemonHere, int season) {
+    private void updatePokedexHabitatList(NARCArchive encounterNARC) throws IOException {
+        NARCArchive habitatNARC = readNARC(romEntry.getFile("HabitatList"));
+        int perSeasonEncounterDataLength = Gen5Constants.perSeasonEncounterDataLength;
+
+        for (int i = 0; i < habitatNARC.files.size(); i++) {
+            byte[] oldEntry = habitatNARC.files.get(i);
+            int[] encounterFiles = Gen5Constants.habitatListEntries[i];
+            Gen5HabitatSpeciesPicker habitatSpeciesPicker = new Gen5HabitatSpeciesPicker();
+
+            for (int encFile : encounterFiles) {
+                byte[] encEntry = encounterNARC.files.get(encFile);
+                if (encEntry.length > perSeasonEncounterDataLength) {
+                    for (int s = 0; s < 4; s++) {
+                        addHabitats(encEntry, s * perSeasonEncounterDataLength, habitatSpeciesPicker, s);
+                    }
+                } else {
+                    for (int s = 0; s < 4; s++) {
+                        addHabitats(encEntry, 0, habitatSpeciesPicker, s);
+                    }
+                }
+            }
+
+            // Make the new file
+            Map<Species, byte[]> speciesHere = habitatSpeciesPicker.getSlotsBySpecies();
+            byte[] habitatEntry = new byte[10 + speciesHere.size() * Gen5Constants.habitatEntrySize];
+
+            for (int j = 0; j < Gen5Constants.habitatClassificationCount; j++) {
+                habitatEntry[j] = (byte) (habitatEncountersVaryWithSeason(j, speciesHere) ? 1 : 0);
+            }
+
+            System.arraycopy(oldEntry, 3, habitatEntry, 3, 7);
+            habitatEntry[8] = (byte) speciesHere.size();
+            int offset = 10;
+            for (Map.Entry<Species, byte[]> entry : speciesHere.entrySet()) {
+                writeWord(habitatEntry, offset, entry.getKey().getNumber());
+                byte[] slots = entry.getValue();
+                System.arraycopy(slots, 0, habitatEntry, offset + 2, 12);
+                offset += Gen5Constants.habitatEntrySize;
+            }
+
+            // Save
+            habitatNARC.files.set(i, habitatEntry);
+        }
+
+        // Save habitat
+        this.writeNARC(romEntry.getFile("HabitatList"), habitatNARC);
+    }
+
+    private void addHabitats(byte[] entry, int startOffset, Gen5HabitatSpeciesPicker habitatSpeciesPicker, int season) {
         int[] amounts = Gen5Constants.encountersOfEachType;
         int[] type = Gen5Constants.habitatClassificationOfEachType;
 
@@ -1093,20 +1105,28 @@ public class Gen5RomHandler extends AbstractDSRomHandler {
         for (int i = 0; i < 7; i++) {
             int rate = entry[startOffset + i] & 0xFF;
             if (rate != 0) {
+                int[] encounterRates = Gen5Constants.encounterRatesByType[i];
+
                 for (int e = 0; e < amounts[i]; e++) {
-                    Species pkmn = pokes[((entry[startOffset + offset + e * 4] & 0xFF) + ((entry[startOffset + offset
+                    Species species = pokes[((entry[startOffset + offset + e * 4] & 0xFF) + ((entry[startOffset + offset
                             + 1 + e * 4] & 0x03) << 8))];
-                    if (pokemonHere.containsKey(pkmn)) {
-                        pokemonHere.get(pkmn)[type[i] + season * 3] = 1;
-                    } else {
-                        byte[] locs = new byte[12];
-                        locs[type[i] + season * 3] = 1;
-                        pokemonHere.put(pkmn, locs);
-                    }
+                    habitatSpeciesPicker.add(species, type[i], season, encounterRates[e]);
                 }
             }
             offset += amounts[i] * 4;
         }
+    }
+
+    private boolean habitatEncountersVaryWithSeason(int habitatClassification, Map<Species, byte[]> speciesHere) {
+        for (byte[] slots : speciesHere.values()) {
+            int habitatClassificationCount = Gen5Constants.habitatClassificationCount;
+            for (int i = habitatClassification + habitatClassificationCount; i < slots.length; i += habitatClassificationCount) {
+                if (slots[i] != slots[habitatClassification]) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void writeEncounterEntry(Iterator<EncounterArea> areaIterator, byte[] entry, int startOffset) {

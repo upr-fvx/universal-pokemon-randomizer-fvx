@@ -40,6 +40,11 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 ### Static Pokemon
 - (Gen 3) [The description of a changed feature here.]
 
+### Wild Pokemon
+- (Gen 5) Made the B2W2 Pokédex's Habitat Mode update accordingly, when randomizing Wild Pokémon.
+
+  Due to engine restrictions, only up to 30 Pokémon species can be shown per habitat, and 20 species per subhabitat. Subhabitats being the "pages" in the habitat view - an encounter method + a season. This limit is mostly relevant when using the "Maximum Possible" option, since otherwise most habitats will have less than 30 Pokémon species to begin with. The limit does not affect how many species appear in the wild, only how many are show in the Pokédex's Habitat Mode. (Pull Request #304)
+
 ### Field Items
 - (Gen 5) Removed Pass Orbs from the list of randomizable field items. This means they won't be shuffled in with the rest of the items, and players who do use Entralink will always find Pass Orbs in their Vanilla spots. 
 

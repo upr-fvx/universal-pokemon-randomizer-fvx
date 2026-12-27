@@ -64,7 +64,7 @@ Here is a list of known issues with the Randomizer, listed by game. If an issue 
 
 ## Black 2/White 2
 
-* When randomizing wild Pokemon, the Pokedex's Habitat mode will not be updated to reflect the new wild Pokemon spawns.
+* When randomizing wild Pokémon, the Pokédex's Habitat mode will only show up to 30 Pokémon species per habitat, and 20 species per subhabitat. Subhabitats being the "pages" in the habitat view - an encounter method + a season.
 
 ## All Gen 6 Games
 

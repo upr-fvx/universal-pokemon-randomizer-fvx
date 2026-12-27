@@ -10,7 +10,8 @@
      For redditors, /u/namehere works for brevity. 
      For people from all other forums, their forum username should be used alongside the forum's name. E.g. "Jane Doe from Spriter's Resource". -->
 Thanks to 
-[Every person who submitted a merged pull request] @lhvy and @A5b84 for your code contributions,
+[Every person who submitted a merged pull request] @lhvy, @A5b84 and @RealHypnoticOcelot
+for your code contributions,
 [Every person who submitted a solved issue] @AxelElric8, @Zander251, @GHTheroux, and @lhvy for reporting Issues,
 [Any person on e.g. Reddit who reported solved bugs or suggested implemented features] for [whatever they did],
 [Every person who made a new CPG] for the CPG sprites, and
@@ -47,6 +48,7 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 
 <!-- Features that don't fit in any of the GUI tabs go in "Misc.". Not to be confused with "Misc. Tweaks". -->
 ### Misc.
+- (GUI) Added a "System" Theme, matching the OS. On Windows and Mac, this is now the default theme. On Linux, "Metal" remains the default theme. (Issues #159, #298)
 - [The description of some miscellaneous feature (new or changed) here.]
 
 ## Bugfixes

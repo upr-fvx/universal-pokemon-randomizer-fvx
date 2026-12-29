@@ -18,7 +18,7 @@ Above, the word "setting" has been used loosely, but the Randomizer also has a s
 
 Settings are defined in `Settings.java`. They are used in the GUI, and in the `Randomizer` classes. When the Randomizer saves its various files, most contain settings in some way. Obviously the settings files do, but also log files, preset files, error log files.
 
-When adding a setting, it needs to have a `SettingDefinition` in `Settings.java`, it needs to be associated with a GUI element in `RandomizerGUI.java`, and for it to do anything some `Randomizer` class needs to `get()` that setting's state from the `SettingsManager`. [say something about tests]
+When adding a setting, it needs to have a `SettingDefinition` in `Settings.java`, it needs to be associated with a GUI element in `RandomizerGUI.java`, and for it to do anything some `Randomizer` class needs to `get()` that setting's state from the `SettingsManager`. Tests are also needed, in the relevant `RandomizerTest` class.
 
 The saving and loading, and other details, are handled by `SettingsManager.java` and other classes in its orbit.
 
@@ -30,24 +30,7 @@ The GUI, the `Randomizer` classes, and their tests all need a `SettingDefinition
 
 Before merging, a setting needs to be fully integrated. To avoid forgetting anything, use [this checklist]({{ site.baseurl }}/wikipages/new_setting_checklist.html).
 
-### Ways of adding a setting
+### Assorted notes on adding settings
 
-[TODO: is this any good? or necessary?]
-
-When thinking of adding a new setting, more loosely, you will likely want to either:
-1. Add an entirely new setting
-2. Add a new value to an existing setting
-3. Add an entirely new setting, and deprecate an old one
-
-Option 1 is for when you want to add something novel. **E.g.**, you want to be able to ban Starters from appearing as Wild Pokémon, or randomize which Types count as Physical/Special in the Gen 1-3 games.[^1] There are no settings like this, so you add a new one. Maybe `WILD_NO_STARTERS` and `RANDOMIZE_TYPE_CATEGORIES`.
-
-Option 2 is for when a similar setting already exists, and yours would by necessity conflict with it, and that setting uses enum values. **E.g.**, you want to be able to shuffle the Pickup Items.[^1] There is already a setting for randomizing Pickup Items: `RANDOMIZE_PICKUP_ITEMS`, which uses enum values, of the `PickupItemsMod` kind. You add a `SHUFFLE` value to `PickupItemsMod`.
-
-Option 3 is for when a similar setting already exists, and yours would by necessity conflict with it, and that setting uses boolean values. Alternatively, it is for when more complex settings already exist, and you plan to entirely refurbish them. **E.g.**, you want to add more control to the "Given" Pokémon in random In-Game Trades, to optionally have the Given Pokémon be either a non-local[^2] species, or a rare local species.[^1] There is already a setting for randomizing Given Pokémon: `TRADES_RANDOMIZE_GIVEN`, but uses boolean values.[^3] You edit `TRADES_RANDOMIZE_GIVEN` to use a new enum: `TradesGivenMod`, giving it the values `UNCHANGED`, `RANDOM`, `NONLOCAL`, `RARE_LOCAL`. Then you create a new setting `TRADES_RANDOMIZE_GIVEN_BOOLEAN`, and put it in `SETTINGS_HISTORICAL`. You link the former , and, . An example for an overhaul won't be given.
-
-
-[^1]: None of the settings suggested here exist in the Randomizer at the time of writing. It is a limitation, in wanting to describe "reasonable" new settings, they are also ones that I as the writer might get to implementing.
-
-[^2]: Local means "appearing as a main-game wild encounter". Main-game means "the game before the end credits roll".
-
-[^3]: Many times, it is better to have many boolean settings than a big enum. In the example above, non-local and rare local species are mutually exclusive, and also mutually exclusive to "random" and "unchanged", so they make for a natural enum setting. But many settings are not mutually exclusive. Currently, defining "rare" local species is much harder than defining non-local species (the Randomizer does not know encounter rates). If adding only the choice to have Given Pokémon be non-local, it would be preferable to add a boolean `TRADES_GIVEN_NO_LOCAL` setting, which is disabled unless `TRADES_RANDOMIZE_GIVEN` is true.
+- In addition to adding a new `SettingDefinition` object, a new setting may be implemented by adding a value to a relevant enum in `Settings.java`. Only do this if your setting should be mutually exclusive with all other values of that enum.
+- Sometimes you might want to split, remove, rename, or change the type of an existing `SettingDefinition`. To do this, see `SettingsUpdater.java` and `Settings.java#HISTORICAL_SETTINGS`.

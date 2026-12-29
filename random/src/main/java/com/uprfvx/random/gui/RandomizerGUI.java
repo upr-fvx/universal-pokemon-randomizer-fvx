@@ -627,7 +627,6 @@ public class RandomizerGUI implements RandomizerUI {
     private final JFileChooser romSaveChooser = new JFileChooser();
     private final JFileChooser settingsOpenChooser = new JFileChooser();
     private final JFileChooser settingsSaveChooser = new JFileChooser();
-    private final JFileChooser qsUpdateChooser = new JFileChooser();
     private final JFileChooser gameUpdateChooser = new JFileChooser();
 
     private JPopupMenu settingsMenu;
@@ -1589,7 +1588,7 @@ public class RandomizerGUI implements RandomizerUI {
             // need to be manually updated.
             List<JComponent> alreadyPresentRootComponents = List.of(
                     mainPanel, settingsMenu, romOpenChooser, romSaveChooser,
-                    settingsOpenChooser, settingsSaveChooser, qsUpdateChooser, gameUpdateChooser
+                    settingsOpenChooser, settingsSaveChooser, gameUpdateChooser
             );
             alreadyPresentRootComponents.forEach(SwingUtilities::updateComponentTreeUI);
 
@@ -1607,11 +1606,9 @@ public class RandomizerGUI implements RandomizerUI {
         if (new File(RootPath.path + "settings/").exists()) {
             settingsOpenChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
             settingsSaveChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
-            qsUpdateChooser.setCurrentDirectory(new File(RootPath.path + "settings/"));
         } else {
             settingsOpenChooser.setCurrentDirectory(new File(RootPath.path));
             settingsSaveChooser.setCurrentDirectory(new File(RootPath.path));
-            qsUpdateChooser.setCurrentDirectory(new File(RootPath.path));
         }
     }
 
@@ -1640,8 +1637,6 @@ public class RandomizerGUI implements RandomizerUI {
                 return "Pokémon Randomizer Settings (.settings)";
             }
         });
-
-        qsUpdateChooser.setFileFilter(new SettingsFileFilter());
 
         settingsMenu = new JPopupMenu();
 

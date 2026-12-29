@@ -218,6 +218,8 @@ public class Gen6Constants {
         };
     }
 
+    public static final int route101EncAreaIndex = 33, route101WurmpleEncIndex = 0, route101WurmpleStaticIndex = 55;
+
     public static final int noDamageTargetTrappingEffect = 106, noDamageFieldTrappingEffect = 354,
             damageAdjacentFoesTrappingEffect = 373;
 
@@ -263,6 +265,10 @@ public class Gen6Constants {
     public static final String hiddenItemsPrefixORAS = "A100A200A300A400A5001400010053004A0084000900";
     public static final String itemPalettesPrefix = "6F7461746500FF920A063F";
     private static final String shopItemsLocatorXY = "0400110004000300", shopItemsLocatorORAS = "04001100120004000300";
+
+    // These are based on when the big list of potions start in the script files
+    // Technically some of these could be used; this is a plausible guess rather than a source of truth.
+    private static final int fieldItemCountXY = 207, fieldItemCountORAS = 240;
 
     public static final int tutorMoveCount = 60;
     public static final String tutorsLocator = "C2015701A20012024401BA01";
@@ -628,6 +634,16 @@ public class Gen6Constants {
             return shopItemsLocatorORAS;
         }
         return shopItemsLocatorXY;
+    }
+
+    public static int getFieldItemCount(int romType) {
+        if (romType == Type_XY) {
+            return fieldItemCountXY;
+        } else if (romType == Type_ORAS) {
+            return fieldItemCountORAS;
+        } else {
+            throw new IllegalArgumentException("invalid ROM type");
+        }
     }
 
     private static Type[] constructTypeTable() {

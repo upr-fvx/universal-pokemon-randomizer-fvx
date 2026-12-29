@@ -7,17 +7,18 @@ import javax.swing.*;
 import java.lang.reflect.InvocationTargetException;
 
 public enum Theme {
-    // TODO: package the windows theme into the java runtime image, so it can be used again
-//    WINDOWS("Windows", "com.sun.java.swing.plaf.windows.WindowsLookAndFeel"),
+    SYSTEM("System", UIManager.getSystemLookAndFeelClassName()),
     METAL("Metal", "javax.swing.plaf.metal.MetalLookAndFeel"),
     FLATLAF_LIGHT("FlatLaf (Light)", "com.formdev.flatlaf.FlatLightLaf"),
     FLATLAF_DARK("FlatLaf (Dark)", "com.formdev.flatlaf.FlatDarkLaf");
 
-    public static final Theme DEFAULT = METAL;
+    // Most System themes look better than Metal. GTK is sadly an exception.
+    public static final Theme DEFAULT =
+            SYSTEM.getClassName().equals("com.sun.java.swing.plaf.gtk.GTKLookAndFeel") ? METAL : SYSTEM;
 
     private final String uiName;
     private final boolean installed;
-    private final LookAndFeel laf;
+    private final String className;
 
     Theme(String uiName, String className) {
         // this is a little ugly, doing it every time,
@@ -36,29 +37,16 @@ public enum Theme {
             }
         }
 
-        LookAndFeel laf;
-        if (installed) {
-            try {
-                laf = (LookAndFeel) Class.forName(className).getConstructor().newInstance();
-            } catch (ClassNotFoundException | NoSuchMethodException | InstantiationException | IllegalAccessException |
-                     InvocationTargetException e) {
-                installed = false;
-                laf = null;
-                System.out.println("Could not init Theme.laf from class name=" + className + ". " + e);
-            }
-        } else {
-            laf = null;
-        }
         this.installed = installed;
-        this.laf = laf;
+        this.className = className;
     }
 
     public String getUiName() {
         return uiName;
     }
 
-    public LookAndFeel getLaf() {
-        return laf;
+    public String getClassName() {
+        return className;
     }
 
     public boolean isInstalled() {

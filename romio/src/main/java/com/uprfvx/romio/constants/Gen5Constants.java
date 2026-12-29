@@ -92,6 +92,16 @@ public class Gen5Constants {
 
     public static final int[] habitatClassificationOfEachType = { 0, 0, 0, 1, 1, 2, 2 };
 
+    public static final int[][] encounterRatesByType = {
+            { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 },
+            { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 },
+            { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 },
+            { 60, 30, 5, 4, 1 },
+            { 60, 30, 5, 4, 1 },
+            { 40, 40, 15, 4, 1 },
+            { 40, 40, 15, 4, 1 },
+    };
+
     public static final int bw2Route4AreaIndex = 40, bw2VictoryRoadAreaIndex = 76, bw2ReversalMountainAreaIndex = 73;
 
     public static final int b2Route4EncounterFile = 104, b2VRExclusiveRoom1 = 71, b2VRExclusiveRoom2 = 73,
@@ -1312,9 +1322,21 @@ public class Gen5Constants {
             {ItemIDs.tm95, 10000},
     }).collect(Collectors.toMap(kv -> kv[0], kv -> kv[1]));
 
+    public static final int seasonCount = 4;
+    public static final int habitatClassificationCount = 3;
+    /**
+     * Number of (season, habitat classification) pair per habitat.
+     */
+    public static final int subhabitatsPerHabitat = seasonCount * habitatClassificationCount;
+    public static final int maxSpeciesPerHabitat = 30;
+    public static final int maxSpeciesPerSubhabitat = 20;
+    /**
+     * Size in bytes of each habitat entry.
+     */
+    public static final int habitatEntrySize = 28;
+
     /* @formatter:off */
-    @SuppressWarnings("unused")
-    private static final int[][] habitatListEntries = {
+    public static final int[][] habitatListEntries = {
         { 104, 105 }, // Route 4
         { 124 }, // Route 15
         { 134 }, // Route 21

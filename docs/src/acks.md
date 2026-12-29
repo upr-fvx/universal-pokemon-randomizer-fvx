@@ -98,7 +98,7 @@ All authors were asked when possible, or clearly stated free use for the image. 
 
 ## Direct code contributors
 
-Since Dabomstew opened up the Randomizer to open source development, a number of people have worked directly on the Randomizer's codebase. They are listed here. The names used are taken from git, and they are sorted according to when their first git commit (code contribution) was made. For more information on who did what, browse [the project's source code/version control](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx).
+Since Dabomstew opened up the Randomizer to open source development, a number of people have worked directly on the Randomizer's codebase. They are listed here. The names used are taken from Git (not GitHub), and they are sorted according to when their first Git commit (code contribution) was made. For more information on who did what, browse [the project's source code/version control](https://github.com/upr-fvx/universal-pokemon-randomizer-fvx).
 
 - Dabomstew 
 - toddblove 
@@ -127,6 +127,9 @@ Since Dabomstew opened up the Randomizer to open source development, a number of
 - tqja
 - Sam Rabe
 - Bryan
+- A5b84
+- Lucas
+- HypnoticOcelot
 
 <!--- "Randomizer" is intentionally capitalized in this subheading. Normally on this website it is only capitalized while referring to the UPR, while the concept or randomizers is not. However, here we are paying respects and thus following the "capitalization means respect" principle. Plus Dabomstew capitalized it this way lol.-->
 ## The Randomizers that came before 

@@ -660,9 +660,9 @@ public class RandomizerGUI implements RandomizerUI {
         romOpener.setExtraMemoryAvailable(usedLauncher);
 
         haveCheckedCustomNames = false;
-        attemptReadConfig();
         initExplicit();
         initFileChooserDirectories();
+        attemptReadConfig();
 
         boolean canWrite = attemptWriteConfig();
         if (!canWrite) {
@@ -1582,9 +1582,18 @@ public class RandomizerGUI implements RandomizerUI {
         }
 
         try {
-            javax.swing.UIManager.setLookAndFeel(theme.getLaf());
-            SwingUtilities.updateComponentTreeUI(mainPanel);
-        } catch (UnsupportedLookAndFeelException ex) {
+            javax.swing.UIManager.setLookAndFeel(theme.getClassName());
+            // All new components will use the UIManager's Laf automatically,
+            // but the ones that are already present (i.e. GUI class attributes),
+            // and are at the root of their component trees,
+            // need to be manually updated.
+            List<JComponent> alreadyPresentRootComponents = List.of(
+                    mainPanel, settingsMenu, romOpenChooser, romSaveChooser,
+                    settingsOpenChooser, settingsSaveChooser, qsUpdateChooser, gameUpdateChooser
+            );
+            alreadyPresentRootComponents.forEach(SwingUtilities::updateComponentTreeUI);
+
+        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(RandomizerGUI.class.getName()).log(java.util.logging.Level.SEVERE, null,
                     ex);
         }
@@ -3742,6 +3751,15 @@ public class RandomizerGUI implements RandomizerUI {
         } else {
             if (firstCliArg.equals("please-use-the-launcher")) usedLauncher = true;
             SwingUtilities.invokeLater(() -> {
+                try {
+                    javax.swing.UIManager.setLookAndFeel(Theme.DEFAULT.getClassName());
+                } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
+                    System.err.println("Could not find/use the default Look-and-Feel. " +
+                            "The GUI might look weird as a consequence. " +
+                            "Please report this bug if you see it.");
+                    System.err.println(Arrays.toString(e.getStackTrace()));
+                }
+
                 frame = new JFrame("RandomizerGUI");
                 frame.setContentPane(new RandomizerGUI().mainPanel);
                 frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

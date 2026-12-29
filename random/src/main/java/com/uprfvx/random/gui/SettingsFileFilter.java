@@ -26,7 +26,6 @@ import com.uprfvx.random.SysConstants;
 
 import javax.swing.filechooser.FileFilter;
 import java.io.File;
-import java.util.List;
 
 /**
  * A file filter for all that can be read as a settings file.

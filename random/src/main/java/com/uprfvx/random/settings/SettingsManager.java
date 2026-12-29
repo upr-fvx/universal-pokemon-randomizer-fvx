@@ -23,22 +23,20 @@ package com.uprfvx.random.settings;
 /*----------------------------------------------------------------------------*/
 
 import com.uprfvx.random.Version;
+import com.uprfvx.random.settings.Settings.Category;
 import com.uprfvx.random.settings.definitions.NumericSettingDefinition;
 import com.uprfvx.random.settings.definitions.SettingDefinition;
 import com.uprfvx.random.settings.settingstring.SettingsStringConverter;
 import com.uprfvx.random.settings.settingstring.SettingsStringUpdater;
-import com.uprfvx.romio.romhandlers.*;
+import com.uprfvx.romio.romhandlers.RomHandler;
 
-import java.io.*;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Stream;
 
 import static com.uprfvx.random.settings.Settings.ALL_SETTINGS;
 import static com.uprfvx.random.settings.Settings.Name;
-import com.uprfvx.random.settings.Settings.Category;
-import filefunctions.FileFunctions;
 
 /**
  * Encapsulates a configuration of settings used by the Randomizer
@@ -969,34 +967,6 @@ public class SettingsManager {
     public static final int MAKE_EVOLUTIONS_EASIER_DEFAULT_LVL = 40;
 
     private String romName;
-
-    // TODO: find good location for this
-    private static String readFromFileFormat(InputStream in)
-            throws IOException, UnsupportedOperationException {
-        byte[] versionBytes = new byte[4];
-        byte[] lengthBytes = new byte[4];
-        int nread = in.read(versionBytes);
-        if (nread < 4) {
-            throw new UnsupportedOperationException("Error reading version number from settings string.");
-        }
-        int version = ByteBuffer.wrap(versionBytes).getInt();
-        if (((version >> 24) & 0xFF) > 0 && ((version >> 24) & 0xFF) <= Version.v1_7_2.id) {
-            throw new UnsupportedOperationException("The settings file is too old to update and cannot be loaded.");
-        }
-        if (version >= Version.FVX_1_7_0.id) {
-            throw new UnsupportedOperationException("The settings file has an invalid version, and cannot be loaded.\n" +
-                    "It is likely made for an incompatible branch of the Randomizer.");
-        }
-        nread = in.read(lengthBytes);
-        if (nread < 4) {
-            throw new UnsupportedOperationException("Error reading settings length from settings string.");
-        }
-        int length = ByteBuffer.wrap(lengthBytes).getInt();
-        byte[] buffer = FileFunctions.readFullyIntoBuffer(in, length);
-        String settings = new String(buffer, StandardCharsets.UTF_8);
-
-        return String.format("%3d%s", version, settings);
-    }
 
     // TODO: remove once we've tested SettingsStringConverter
     @Deprecated

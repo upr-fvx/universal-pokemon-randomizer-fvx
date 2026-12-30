@@ -65,6 +65,7 @@ public class MiscTweak implements Comparable<MiscTweak> {
     public static final MiscTweak REUSABLE_TMS = new MiscTweak(1 << 23, "reusableTMs", 0);
     public static final MiscTweak FORGETTABLE_HMS = new MiscTweak(1 << 24, "forgettableHMs", 0);
     public static final MiscTweak NO_EV_YIELDS = new MiscTweak(1 << 25, "noEVYields", 0);
+    public static final MiscTweak LEVEL_CAPS = new MiscTweak(1 << 26, "levelCaps", 0);
 
     // alias to make SettingsUpdater code clearer
     public static final MiscTweak OLD_UPDATE_TYPE_EFFECTIVENESS = FAST_EGG_HATCHING;

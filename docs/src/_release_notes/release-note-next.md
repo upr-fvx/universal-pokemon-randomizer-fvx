@@ -10,7 +10,7 @@
      For redditors, /u/namehere works for brevity. 
      For people from all other forums, their forum username should be used alongside the forum's name. E.g. "Jane Doe from Spriter's Resource". -->
 Thanks to 
-[Every person who submitted a merged pull request] for your code contributions,
+@DWalland for your code contributions,
 [Every person who submitted a solved issue] for reporting Issues,
 [Any person on e.g. Reddit who reported solved bugs or suggested implemented features] for [whatever they did],
 [Every person who made a new CPG] for the CPG sprites, and
@@ -40,7 +40,7 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 - (Gen 3) [The description of a changed feature here.]
 
 ### Misc. Tweaks
-- (Gen 4+5) [The description of a misc. tweak addition or change here.]
+- (Gen 3, English) Added Level Caps for battle EXP, Rare Candies and Day Care. Caps follow the highest level on the next Gym Leader’s randomized team in badge order, then the last Elite Four member’s team until the Hall of Fame.
 
 <!-- Features that don't fit in any of the GUI tabs go in "Misc.". Not to be confused with "Misc. Tweaks". -->
 ### Misc.

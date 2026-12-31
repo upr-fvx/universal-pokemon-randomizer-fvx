@@ -2,6 +2,7 @@ package com.uprfvx.random.cli;
 
 import com.uprfvx.random.*;
 import com.uprfvx.random.exceptions.RandomizationException;
+import com.uprfvx.random.settings.SettingsIO;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.romio.exceptions.CannotWriteToLocationException;
 import com.uprfvx.romio.gamedata.PlayerCharacterType;
@@ -389,7 +390,7 @@ public class RandomizerCLI implements RandomizerUI {
                 return usageError("Could not read settings file.\n" + toStackTraceBlock(e));
             }
             settings = new SettingsManager();
-            SettingsManager.PopulateResults results = settings.populateFromIni(settingsText);
+            SettingsIO.PopulateResults results = SettingsIO.populateFromIni(settings, settingsText);
             if (!results.success()) {
                 return usageError("Invalid settings file.\n"
                         + toStackTraceBlock(results.exception()));

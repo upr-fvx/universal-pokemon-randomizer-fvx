@@ -2,6 +2,7 @@ package com.uprfvx.random;
 
 import com.uprfvx.random.exceptions.ReadPresetException;
 import com.uprfvx.random.random.SeedPicker;
+import com.uprfvx.random.settings.SettingsIO;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.romio.graphics.packs.CustomPlayerGraphics;
 import com.uprfvx.romio.romhandlers.RomHandler;
@@ -93,7 +94,7 @@ public class RandomizerCoordinator {
             }
 
             SettingsManager settings = new SettingsManager();
-            SettingsManager.PopulateResults results = settings.populateFromIni(
+            SettingsIO.PopulateResults results = SettingsIO.populateFromIni(settings,
                         Files.readString(presetFile.toPath(), StandardCharsets.UTF_8));
             if (!results.success()) {
                 return ReadPresetResults.failure(ReadPresetException.Type.INVALID_SETTINGS, results.exception());

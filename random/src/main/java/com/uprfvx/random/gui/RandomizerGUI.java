@@ -29,6 +29,7 @@ import com.uprfvx.random.customnames.OldCustomNamesImporter;
 import com.uprfvx.random.exceptions.RandomizationException;
 import com.uprfvx.random.gui.SettingElementCoordinators.*;
 import com.uprfvx.random.settings.Settings.*;
+import com.uprfvx.random.settings.SettingsIO;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.random.settings.definitions.SpeciesIndexSettingDefinition;
 import com.uprfvx.random.settings.definitions.TypeOrRandomSettingDefinition;
@@ -2056,7 +2057,7 @@ public class RandomizerGUI implements RandomizerUI {
                 return;
             }
 
-            SettingsManager.PopulateResults results = settingsManager.populateFromIni(ini);
+            SettingsIO.PopulateResults results = SettingsIO.populateFromIni(settingsManager, ini);
             if (results.success()) {
                 if (results.versionID() != Version.LATEST.id) {
                     JOptionPane.showMessageDialog(frame, bundle.getString("GUI.loadSettings.settingsFileOlderDialog.message"));
@@ -2243,7 +2244,7 @@ public class RandomizerGUI implements RandomizerUI {
         LoadSettingsStringDialog dialog = new LoadSettingsStringDialog(frame);
         if (dialog.isOk()) {
             String settingsString = dialog.getSettingsString();
-            SettingsManager.PopulateResults results = settingsManager.populateFromSettingsString(settingsString);
+            SettingsIO.PopulateResults results = SettingsIO.populateFromSettingsString(settingsManager, settingsString);
             if (results.success()) {
                 if (romHandler != null && !romHandler.getROMName().equals(results.romName())) {
                     JOptionPane.showMessageDialog(frame,

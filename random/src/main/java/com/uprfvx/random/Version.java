@@ -28,7 +28,7 @@ import java.util.List;
  * Represents a version (release) of the Randomizer.
  * This class also contains constants for each of the extant versions.
  */
-public class Version {
+public class Version implements Comparable<Version> {
     // TODO: come up with some more clever way to deal with versions; this one still falls flat with the
     //  forking-and-then-merging that is bound to happen with an open-source project like this.
 
@@ -181,5 +181,21 @@ public class Version {
     // DO NOT REMOVE!
     public static void main() {
         System.out.println(LATEST.name + " " + LATEST.id);
+    }
+
+    /**
+     * Compares this Version to another to see which is newer.
+     * NOTE: not fully implemented; currently uses a naive implementation.
+     * @param o the Version to be compared with this.
+     * @return A negative number if the other version is newer,
+     * a positive number if this version is newer,
+     * or 0 if the two versions are the same or cannot be compared (e.g. if they are on parallel branches).
+     */
+    @Override
+    public int compareTo(Version o) {
+        if(o == null)
+            return 0;
+        //TODO: add logic for branches instead of assuming the id is sufficient information.
+        return this.id - o.id;
     }
 }

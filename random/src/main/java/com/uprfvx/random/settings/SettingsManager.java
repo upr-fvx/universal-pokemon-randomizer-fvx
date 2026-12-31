@@ -150,6 +150,7 @@ public class SettingsManager {
      * {@link #unassociateGame()}.<br>
      * For security reasons, only works if the type of the value given exactly matches the type of the setting's
      * current value.
+     * Most calls should be to the overload which includes Version.
      * @param settingName The setting to set.
      * @param newValue The value to set the setting to.
      * @param <T> The type of the setting.
@@ -158,6 +159,8 @@ public class SettingsManager {
      *                                  or if the value given is never valid for the setting.
      */
     public <T extends Serializable> void batchSet(Name settingName, T newValue) {
+        //TODO: should this overload be private? It currently has no external uses and could confuse someone
+        // intending to use the other. However it also could still be useful.
         if (newValue == null) {
             throw new IllegalArgumentException("Cannot set settings to null!");
         }
@@ -180,6 +183,33 @@ public class SettingsManager {
 
         batchSetNames.add(settingName);
         batchMode = true;
+    }
+
+    /**
+     * Sets the setting that had the given name in the version requested to the given value.
+     * This will be either the setting that currently has that name, or a historical setting.
+     * Delays all checks (aside from validity) until the next call to {@link #batchFinalize()}.<br>
+     * batchFinalize() should be called manually when the batch assignment is done,
+     * but if it is not, it will be automatically called at the start of a call
+     * to {@link #set(Name, Serializable)}, {@link #associateGame(RomHandler)}, or
+     * {@link #unassociateGame()}.<br>
+     * For security reasons, only works if the type of the value given exactly matches the type of the setting's
+     * current value.
+     * @param settingName The Name of the setting.
+     * @param newValue The value to set the setting to.
+     * @param version The Version of the randomizer to check historical values for.
+     * @param <T> The type of the setting.
+     * @throws IllegalArgumentException if there is no setting of the given name,
+     *                                  or if the type of the setting does not match the type of the value,
+     *                                  or if the value given is never valid for the setting.
+     */
+    public <T extends Serializable> void batchSet(Name settingName, T newValue, Version version) {
+        SettingDefinition<?> currentDefinition = getUntypedDefinition(settingName);
+        Name olderName = currentDefinition.getNameForVersion(version);
+        if(olderName != settingName)
+            batchSet(olderName, newValue, version);
+        else
+            batchSet(settingName, newValue);
     }
 
     /**

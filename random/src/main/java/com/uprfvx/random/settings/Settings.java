@@ -94,7 +94,7 @@ public class Settings {
     // These traits make CPGs awkward, and thus they are currently not included here.
 
     /**
-     * Contains all {@link SettingDefinition}s supported by the Randomizer, but the "historical" ones.
+     * Contains all {@link SettingDefinition}s supported by the Randomizer, except the "historical" ones.
      * Those are in {@link #HISTORICAL_SETTINGS}.
      */
     public static final List<SettingDefinition<? extends Serializable>> ALL_SETTINGS;
@@ -104,7 +104,8 @@ public class Settings {
      */
     public enum Name {
         //Note: Names may be rearranged without issue, but after release they should not be changed or removed from this list.
-        //If you must rename a setting, keep the old Name in the enum and add it to HISTORICAL_SETTINGS.
+        //If you rename a setting, put the old name in the HISTORICAL section at the bottom of the enum.
+
 
         // *** GENERAL ***
         //Cosmetic options
@@ -280,7 +281,7 @@ public class Settings {
         // *** MOVES AND MOVESETS ***
         MOVE_TRAITS, SPECIES_MOVESETS,
         //It didn't occur to me until naming this category but... should SPECIES_MOVESETS be in SPECIES_TRAITS?
-        //(I mean, there's no room for it, so probably not, but logically... kinda?)
+        //(I mean, there's no room for it in the GUI, so probably not, but logically... kinda?)
 
         // *** FOE POKEMON ***
         TRAINERS_GENERAL, TRAINERS_SPECIES_BANS, TRAINERS_SPECIFIC_TRAINERS, TRAINERS_TYPES, TRAINERS_MOVESETS,

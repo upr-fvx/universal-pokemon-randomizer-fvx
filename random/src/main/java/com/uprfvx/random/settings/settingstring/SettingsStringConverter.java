@@ -1,5 +1,6 @@
 package com.uprfvx.random.settings.settingstring;
 
+import com.uprfvx.random.Version;
 import com.uprfvx.random.settings.Settings;
 import com.uprfvx.random.settings.SettingsManager;
 import com.uprfvx.random.settings.SettingsUpdater;
@@ -45,6 +46,7 @@ public class SettingsStringConverter {
     // There used to be a checksum for the custom names, post the usual checksum.
     // This was removed, so 4 bytes of padding at the end.
     private static final int END_PADDING_LENGTH = 4;
+    private static final Version LOAD_VERSION = Version.FVX_1_7_0;
 
     private static boolean restoreState(byte b, int index) {
         if (index >= 8) {
@@ -164,8 +166,8 @@ public class SettingsStringConverter {
         if(restoreState(d[4], 3)) {
             //This bit was "Random Basic with Two Evos", which is now three independent settings.
             //(The first is handled by the LoadEnum.)
-            m.batchSet(Settings.Name.STARTERS_BASIC_ONLY, true);
-            m.batchSet(Settings.Name.STARTERS_MINIMUM_EVOLUTION_STAGES, 2);
+            m.batchSet(Settings.Name.STARTERS_BASIC_ONLY, true, LOAD_VERSION);
+            m.batchSet(Settings.Name.STARTERS_MINIMUM_EVOLUTION_STAGES, 2, LOAD_VERSION);
         }
 
 
@@ -189,14 +191,14 @@ public class SettingsStringConverter {
         if (!hasGuaranteedMoves) {
             guaranteedMoveCount = 1;
         }
-        m.batchSet(Settings.Name.MOVESETS_GUARANTEED_LEVEL_1_MOVE_COUNT, guaranteedMoveCount);
+        m.batchSet(Settings.Name.MOVESETS_GUARANTEED_LEVEL_1_MOVE_COUNT, guaranteedMoveCount, LOAD_VERSION);
 
 
         // Byte 12: Movesets Force Good Damaging
         loadBits(m, d, 12, 0, 7, Settings.Name.MOVESETS_FORCE_GOOD_DAMAGING_PERCENT);
         // (12, 7) is a boolean that can entirely disable the option
         if (!restoreState(d[12], 7)) {
-            m.batchSet(Settings.Name.MOVESETS_FORCE_GOOD_DAMAGING_PERCENT, 0);
+            m.batchSet(Settings.Name.MOVESETS_FORCE_GOOD_DAMAGING_PERCENT, 0, LOAD_VERSION);
         }
 
 
@@ -212,18 +214,18 @@ public class SettingsStringConverter {
         // (13, 7) is KEEP_THEME_OR_PRIMARY.
         loadBoolean(m, d, 13, 0, Settings.Name.RANDOMIZE_TRAINER_POKEMON, true);
         if (restoreState(d[13], 2) || restoreState(d[13], 3)) {
-            m.batchSet(Settings.Name.TRAINERS_DISTRIBUTE_SPECIES_EVENLY, true);
+            m.batchSet(Settings.Name.TRAINERS_DISTRIBUTE_SPECIES_EVENLY, true, LOAD_VERSION);
         }
         loadBoolean(m, d, 13, 3, Settings.Name.TRAINERS_DISTRIBUTE_EVENLY_MAINGAME_ONLY);
         if (restoreState(d[13], 4) || restoreState(d[13], 5)) {
-            m.batchSet(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.RANDOM_THEMES);
+            m.batchSet(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.RANDOM_THEMES, LOAD_VERSION);
         }
         loadBoolean(m, d, 13, 5, Settings.Name.TRAINERS_ONLY_TYPE_RESTRICT_GYMS_E4);
         if (restoreState(d[13], 6) || restoreState(d[13], 7)) {
-            m.batchSet(Settings.Name.TRAINERS_KEEP_TYPE_THEMES, true);
+            m.batchSet(Settings.Name.TRAINERS_KEEP_TYPE_THEMES, true, LOAD_VERSION);
         }
         if (restoreState(d[13], 7)) {
-            m.batchSet(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.KEEP_PRIMARY);
+            m.batchSet(Settings.Name.TRAINERS_TYPE_RESTRICTION, Settings.TrainersTypeMod.KEEP_PRIMARY, LOAD_VERSION);
         }
 
 
@@ -322,7 +324,7 @@ public class SettingsStringConverter {
         loadBits(m, d, 22, 0, 7, Settings.Name.TMS_GOOD_DAMAGING_PERCENT);
         // (22, 7) is a boolean that can entirely disable the option
         if (!restoreState(d[22], 7)) {
-            m.batchSet(Settings.Name.TMS_GOOD_DAMAGING_PERCENT, 0);
+            m.batchSet(Settings.Name.TMS_GOOD_DAMAGING_PERCENT, 0, LOAD_VERSION);
         }
 
 
@@ -347,7 +349,7 @@ public class SettingsStringConverter {
         loadBits(m, d, 24, 0, 7, Settings.Name.TUTORS_GOOD_DAMAGING_PERCENT);
         // (24, 7) is a boolean that can entirely disable the option
         if (!restoreState(d[24], 7)) {
-            m.batchSet(Settings.Name.TUTORS_GOOD_DAMAGING_PERCENT, 0);
+            m.batchSet(Settings.Name.TUTORS_GOOD_DAMAGING_PERCENT, 0, LOAD_VERSION);
         }
 
 
@@ -357,7 +359,7 @@ public class SettingsStringConverter {
         loadBoolean(m, d, 25, 0, Settings.Name.TRADES_RANDOMIZE_REQUESTED);
         // (25, 1) is RANDOMIZE_GIVEN.
         boolean randomizeGiven = restoreState(d[25], 0) || restoreState(d[25], 1);
-        m.batchSet(Settings.Name.TRADES_RANDOMIZE_GIVEN, randomizeGiven);
+        m.batchSet(Settings.Name.TRADES_RANDOMIZE_GIVEN, randomizeGiven, LOAD_VERSION);
         loadBoolean(m, d, 25, 2, Settings.Name.TRADES_RANDOMIZE_HELD_ITEMS);
         loadBoolean(m, d, 25, 3, Settings.Name.TRADES_RANDOMIZE_IVS);
         loadBoolean(m, d, 25, 4, Settings.Name.TRADES_RANDOMIZE_NICKNAMES);
@@ -554,7 +556,7 @@ public class SettingsStringConverter {
             case 5 -> ExpCurve.SLOW;
             default -> throw new IllegalStateException("Invalid byte value for Standard EXP curve: " + d[48]);
         };
-        m.batchSet(Settings.Name.SPECIES_EXP_CURVE_STANDARD_SELECTION, standard);
+        m.batchSet(Settings.Name.SPECIES_EXP_CURVE_STANDARD_SELECTION, standard, LOAD_VERSION);
 
 
         // Byte 49: Static Pokémon level modifier
@@ -594,9 +596,9 @@ public class SettingsStringConverter {
             case 4 -> Settings.CatchRateMod.GUARANTEED;
             default -> throw new IllegalStateException("Invalid minimal catch rate index: " + minCatchRateIndex);
         };
-        m.batchSet(Settings.Name.WILD_MINIMUM_CATCH_RATE_SELECTION, minCatchRate);
+        m.batchSet(Settings.Name.WILD_MINIMUM_CATCH_RATE_SELECTION, minCatchRate, LOAD_VERSION);
         if (unchangedCatchRate) {
-            m.batchSet(Settings.Name.WILD_MINIMUM_CATCH_RATE_SELECTION, Settings.CatchRateMod.UNCHANGED);
+            m.batchSet(Settings.Name.WILD_MINIMUM_CATCH_RATE_SELECTION, Settings.CatchRateMod.UNCHANGED, LOAD_VERSION);
         }
         // (52, 6--7) unused
 
@@ -658,8 +660,8 @@ public class SettingsStringConverter {
         // (58 4--7) held the high bits of "BST maximum".
         // (59 0--7) held the low bits of "BST minimum".
         // (60 0--7) held the low bits of "BST maximum".
-        m.batchSet(Settings.Name.STARTERS_BST_MINIMUM, ((d[58] & 0x0F) << 8) + d[59]);
-        m.batchSet(Settings.Name.STARTERS_BST_MAXIMUM, ((d[59] & 0xF0) << 4) + d[60]);
+        m.batchSet(Settings.Name.STARTERS_BST_MINIMUM, ((d[58] & 0x0F) << 8) + d[59], LOAD_VERSION);
+        m.batchSet(Settings.Name.STARTERS_BST_MAXIMUM, ((d[59] & 0xF0) << 4) + d[60], LOAD_VERSION);
 
         // Byte 61: Trainer type diversity and better movesets
         loadBoolean(m, d, 61, 0, Settings.Name.TRAINERS_BOSSES_USE_DIVERSE_TYPES);
@@ -685,15 +687,15 @@ public class SettingsStringConverter {
         //         This was replaced by the ability to ban certain styles.
         // (62, 3--6) then hold an enum for which style is the "single style".
         if (restoreState(d[62], 2)) {
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_SINGLE, !restoreState(d[62], 3));
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, !restoreState(d[62], 4));
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, !restoreState(d[62], 5));
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_ROTATION, !restoreState(d[62], 6));
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_SINGLE, !restoreState(d[62], 3), LOAD_VERSION);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, !restoreState(d[62], 4), LOAD_VERSION);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, !restoreState(d[62], 5), LOAD_VERSION);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_ROTATION, !restoreState(d[62], 6), LOAD_VERSION);
         } else {
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_SINGLE, false);
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, false);
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, false);
-            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_ROTATION, false);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_SINGLE, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_DOUBLE, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_TRIPLE, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.BATTLE_STYLE_BAN_ROTATION, false, LOAD_VERSION);
         }
         // (62, 7) unused
 
@@ -703,16 +705,16 @@ public class SettingsStringConverter {
         loadBoolean(m, d, 63, 1, Settings.Name.LIMIT_NO_PREMATURE_EVOLUTIONS);
         // (63, 2--5) are booleans that can entirely disable other level percentage options
         if (!restoreState(d[63], 2)) {
-            m.batchSet(Settings.Name.TRAINERS_LEVEL_MODIFIER_PERCENT, 0);
+            m.batchSet(Settings.Name.TRAINERS_LEVEL_MODIFIER_PERCENT, 0, LOAD_VERSION);
         }
         if (!restoreState(d[63], 3)) {
-            m.batchSet(Settings.Name.WILD_LEVEL_MODIFIER_PERCENT, 0);
+            m.batchSet(Settings.Name.WILD_LEVEL_MODIFIER_PERCENT, 0, LOAD_VERSION);
         }
         if (!restoreState(d[63], 4)) {
-            m.batchSet(Settings.Name.TOTEMS_LEVEL_MODIFIER_PERCENT, 0);
+            m.batchSet(Settings.Name.TOTEMS_LEVEL_MODIFIER_PERCENT, 0, LOAD_VERSION);
         }
         if (!restoreState(d[63], 5)) {
-            m.batchSet(Settings.Name.STATICS_LEVEL_MODIFIER_PERCENT, 0);
+            m.batchSet(Settings.Name.STATICS_LEVEL_MODIFIER_PERCENT, 0, LOAD_VERSION);
         }
         // (63, 6--7) unused
 
@@ -731,13 +733,13 @@ public class SettingsStringConverter {
         // (65, 2) unused
         // (65, 3) is a generation restriction override
         if (restoreState(d[65], 3)) {
-            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_1, false);
-            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_2, false);
-            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_3, false);
-            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_4, false);
-            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_5, false);
-            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_6, false);
-            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_7, false);
+            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_1, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_2, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_3, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_4, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_5, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_6, false, LOAD_VERSION);
+            m.batchSet(Settings.Name.LIMIT_BAN_GENERATION_7, false, LOAD_VERSION);
         }
         // (65, 4--7) unused
 
@@ -762,18 +764,18 @@ public class SettingsStringConverter {
         // Byte 68: BST Random Buff/Nerf Max Percentage
         // Since earlier versions had the minimum at 0 instead of 1, we need to bump that up, or it won't load
         int buffNerfPercentage = Math.max(1, d[68]);
-        m.batchSet(Settings.Name.SPECIES_BST_RANDOM_BUFF_NERF_PERCENTAGE, buffNerfPercentage);
+        m.batchSet(Settings.Name.SPECIES_BST_RANDOM_BUFF_NERF_PERCENTAGE, buffNerfPercentage, LOAD_VERSION);
     }
 
     private void loadBoolean(SettingsManager manager, byte[] data, int byteNum, int bitNum, Settings.Name name) {
-        manager.batchSet(name, restoreState(data[byteNum], bitNum));
+        manager.batchSet(name, restoreState(data[byteNum], bitNum), LOAD_VERSION);
     }
 
     private void loadBoolean(SettingsManager manager, byte[] data, int byteNum, int bitNum,
                             Settings.Name name, boolean invert) {
         boolean state = restoreState(data[byteNum], bitNum);
         if (invert) {state = !state;}
-        manager.batchSet(name, state);
+        manager.batchSet(name, state, LOAD_VERSION);
     }
 
     /**
@@ -782,7 +784,7 @@ public class SettingsStringConverter {
     private void loadBits(SettingsManager manager, byte[] data, int byteNum, int bitNum, int bitLength,
                          Settings.Name name) {
         int value = readBits(data, byteNum, bitNum, bitLength);
-        manager.batchSet(name, value);
+        manager.batchSet(name, value, LOAD_VERSION);
     }
 
     /**
@@ -796,21 +798,21 @@ public class SettingsStringConverter {
      * Loads a signed byte, as an Integer.
      */
     private void loadByte(SettingsManager manager, byte[] data, int byteNum, Settings.Name name) {
-        manager.batchSet(name, (int) data[byteNum]);
+        manager.batchSet(name, (int) data[byteNum], LOAD_VERSION);
     }
 
     /**
      * Loads a signed byte shifted by a constant, as an Integer.
      */
     private void loadByte(SettingsManager manager, byte[] data, int byteNum, Settings.Name name, int shift) {
-        manager.batchSet(name, (int) data[byteNum] + shift);
+        manager.batchSet(name, (int) data[byteNum] + shift, LOAD_VERSION);
     }
 
     /**
      * Loads a signed 2-byte small-endian int.
      */
     private void load2ByteInt(SettingsManager manager, byte[] data, int byteNum, Settings.Name name) {
-        manager.batchSet(name, IOFunctions.read2ByteInt(data, byteNum));
+        manager.batchSet(name, IOFunctions.read2ByteInt(data, byteNum), LOAD_VERSION);
     }
 
     /**
@@ -829,11 +831,11 @@ public class SettingsStringConverter {
         }
 
         E value = enabledValues.getFirst();
-        manager.batchSet(name, value);
+        manager.batchSet(name, value, LOAD_VERSION);
     }
 
     private void loadMiscTweak(SettingsManager manager, int allTweaks, int bitMask, Settings.Name name) {
-        manager.batchSet(name, (allTweaks & bitMask) != 0);
+        manager.batchSet(name, (allTweaks & bitMask) != 0, LOAD_VERSION);
     }
 
     /**

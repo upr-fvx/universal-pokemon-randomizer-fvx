@@ -172,7 +172,7 @@ class SettingsIniEntry extends IniEntry {
      */
     private Settings.Name getNameForVersionID(Settings.Name name, int versionID) {
         SettingDefinition<?> definition = getSettingDefinition(name);
-        Settings.Name nameForVersionID = definition.getNameForVersionID(versionID);
+        Settings.Name nameForVersionID = definition.getNameForVersion(Version.fromID(versionID));
         if (nameForVersionID == name) {
             return name;
         } else {

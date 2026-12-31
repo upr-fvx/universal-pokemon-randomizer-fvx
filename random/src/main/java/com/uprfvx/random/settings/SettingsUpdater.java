@@ -1,5 +1,6 @@
 package com.uprfvx.random.settings;
 
+import com.uprfvx.random.Version;
 import com.uprfvx.random.settings.definitions.SettingDefinition;
 import com.uprfvx.random.settings.settingstring.SettingsStringConverter;
 import com.uprfvx.random.settings.settingstring.SettingsStringUpdater;
@@ -19,13 +20,13 @@ public class SettingsUpdater {
      * have since changed*, this method will update the settings accordingly.<br>
      * *E.g. been split, removed, renamed, or had their type changed.
      * @param sm the SettingsManager
-     * @param versionID the ID of the version to update from
+     * @param version the version to update from
      */
-    public void update(SettingsManager sm, int versionID) {
+    public void update(SettingsManager sm, Version version) {
         // No SettingDefinitions have changed yet, so this method is appropriately empty.
 
         // Example:
-        // if (versionID < Version.[SPECIFIC_VERSION].id) {
+        // if (version.compareTo(Version.[SPECIFIC_VERSION]) < 0) {
         //     [do the update here]
         // }
 

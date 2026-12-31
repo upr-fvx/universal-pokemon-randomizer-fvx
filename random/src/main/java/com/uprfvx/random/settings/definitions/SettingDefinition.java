@@ -319,8 +319,8 @@ public abstract class SettingDefinition<V extends Serializable> {
      * if {@code versionID} is old enough.<br>
      * This is not recursive.
      */
-    public Settings.Name getNameForVersionID(int versionID) {
-        if (previousVersionName == null || previousVersionName.lastVersionUsedIn().id < versionID) {
+    public Settings.Name getNameForVersion(Version version) {
+        if (previousVersionName == null || previousVersionName.lastVersionUsedIn().compareTo(version) <= 0) {
             return name;
         } else {
             return previousVersionName.name();

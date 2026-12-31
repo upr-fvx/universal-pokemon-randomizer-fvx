@@ -184,6 +184,17 @@ public class Version implements Comparable<Version> {
     }
 
     /**
+     * Returns the first Version in the list of all versions which possesses the given ID.
+     * While in many cases this is unambiguous, it is not always!
+     * If no Version with this ID exists, returns null instead.
+     * @param versionID The ID of the version to find.
+     * @return The first Version in the list with this ID, or null if none have it.
+     */
+    public static Version fromID(int versionID) {
+        return ALL_VERSIONS.stream().filter(v -> v.id == versionID).findFirst().orElse(null);
+    }
+
+    /**
      * Compares this Version to another to see which is newer.
      * NOTE: not fully implemented; currently uses a naive implementation.
      * @param o the Version to be compared with this.

@@ -140,7 +140,7 @@ public abstract class SettingCoordinator<V extends Serializable, U extends UIMan
         }
 
         if (!unlatched) {
-            manager.automaticReset(setting);
+            manager.manualReset(setting);
         }
     }
 

@@ -863,7 +863,7 @@ public class SettingsManager {
      * @param settingName The setting to reset.
      * @throws IllegalArgumentException if there is no setting with the given name.
      */
-    public void automaticReset(Name settingName) {
+    private void automaticReset(Name settingName) {
         SettingState<?> state = getUntypedState(settingName);
         if (!state.isDefault()) {
             state.reset();

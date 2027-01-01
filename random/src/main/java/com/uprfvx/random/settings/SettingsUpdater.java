@@ -30,11 +30,7 @@ public class SettingsUpdater {
         //     [do the update here]
         // }
 
-        // Historical settings are appropriately used above, but they shouldn't make it into
-        // a fully updated SettingsManager.
-        for (SettingDefinition<?> historical : Settings.HISTORICAL_SETTINGS) {
-            sm.automaticReset(historical.getName());
-        }
+
     }
 
 }

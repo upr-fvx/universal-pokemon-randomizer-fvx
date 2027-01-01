@@ -41,12 +41,20 @@ public class SettingsIO {
 
             Version iniVersion = Version.fromID(entry.getVersionID());
 
+            if (iniVersion.isOlderThan(Version.LATEST))
+            {
+                manager.enableHistoricalSettings();
+            }
+
             Map<Settings.Name, Serializable> nonDefaultSettings = entry.getSettingValues();
             for (Settings.Name name : nonDefaultSettings.keySet()) {
                 manager.batchSet(name, nonDefaultSettings.get(name), iniVersion);
             }
 
-            new SettingsUpdater().update(manager, iniVersion);
+            if (iniVersion.isOlderThan(Version.LATEST)) {
+                new SettingsUpdater().update(manager, iniVersion);
+                manager.disableHistoricalSettings();
+            }
             manager.batchFinalize();
 
             return PopulateResults.success(entry.getVersionID(), entry.getROMName());
@@ -66,6 +74,8 @@ public class SettingsIO {
      */
     public static PopulateResults populateFromSettingsString(SettingsManager manager, String settingsString) {
         try {
+            manager.enableHistoricalSettings();
+
             int version = Integer.parseInt(settingsString.substring(0, 3));
             String withoutVersion = settingsString.substring(3);
 
@@ -76,8 +86,9 @@ public class SettingsIO {
             String romName = converter.getROMName(finalSettingsString);
 
             new SettingsUpdater().update(manager, Version.FVX_1_7_0);
-
+            manager.disableHistoricalSettings();
             manager.batchFinalize();
+
 
             return PopulateResults.success(version, romName);
         } catch (Exception e) {

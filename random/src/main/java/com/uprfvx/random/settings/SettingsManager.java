@@ -33,8 +33,7 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Stream;
 
-import static com.uprfvx.random.settings.Settings.ALL_SETTINGS;
-import static com.uprfvx.random.settings.Settings.Name;
+import static com.uprfvx.random.settings.Settings.*;
 
 /**
  * Encapsulates a configuration of settings used by the Randomizer
@@ -595,6 +594,32 @@ public class SettingsManager {
     @Override
     public String toString() {
         return SettingsIniEntry.createString(this, game);
+    }
+
+    /**
+     * Adds the "Historical" settings to the map of setting values.
+     * This allows them to be set to in order to load older settings configurations.
+     */
+    public void enableHistoricalSettings() {
+        for (SettingDefinition<?> definition : HISTORICAL_SETTINGS)
+        {
+            //Create an initial state from the definition (with default value)
+            Name name = definition.getName();
+            SettingState<?> state = new SettingState<>(definition);
+            settingStates.put(name, state);
+        }
+    }
+
+    /**
+     * Removes all "Historical" settings from the map of setting values.
+     * This prevents them being set accidentally and saves memory.
+     */
+    public void disableHistoricalSettings() {
+        for (SettingDefinition<?> definition : HISTORICAL_SETTINGS)
+        {
+            Name name = definition.getName();
+            settingStates.remove(name);
+        }
     }
 
     //endregion

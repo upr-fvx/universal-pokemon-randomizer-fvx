@@ -217,7 +217,8 @@ public class Version {
 
     /**
      * NOT YET IMPLEMENTED
-     * Returns true if the given version is incomparable to this version - that is, if they are on parallel branches.
+     * When implemented, will return true if the given version is incomparable to this version -
+     * that is, if they are on parallel branches.
      */
     public boolean isParallelTo(Version other) {
         return false;

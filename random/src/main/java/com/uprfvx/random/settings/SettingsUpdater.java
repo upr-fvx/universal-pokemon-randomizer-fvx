@@ -26,7 +26,7 @@ public class SettingsUpdater {
         // No SettingDefinitions have changed yet, so this method is appropriately empty.
 
         // Example:
-        // if (version.compareTo(Version.[SPECIFIC_VERSION]) < 0) {
+        // if (version.isOlderThan(Version.[SPECIFIC_VERSION])) {
         //     [do the update here]
         // }
 

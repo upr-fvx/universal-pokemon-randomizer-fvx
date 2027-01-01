@@ -320,7 +320,7 @@ public abstract class SettingDefinition<V extends Serializable> {
      * This is not recursive.
      */
     public Settings.Name getNameForVersion(Version version) {
-        if (previousVersionName == null || previousVersionName.lastVersionUsedIn().compareTo(version) <= 0) {
+        if (previousVersionName == null || version.isNewerThan(previousVersionName.lastVersionUsedIn())) {
             return name;
         } else {
             return previousVersionName.name();

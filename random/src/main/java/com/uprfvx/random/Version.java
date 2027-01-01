@@ -22,13 +22,16 @@ package com.uprfvx.random;
 /*--  along with this program. If not, see <http://www.gnu.org/licenses/>.  --*/
 /*----------------------------------------------------------------------------*/
 
+import jdk.jshell.spi.ExecutionControl;
+
+import javax.naming.OperationNotSupportedException;
 import java.util.List;
 
 /**
  * Represents a version (release) of the Randomizer.
  * This class also contains constants for each of the extant versions.
  */
-public class Version implements Comparable<Version> {
+public class Version {
     // TODO: come up with some more clever way to deal with versions; this one still falls flat with the
     //  forking-and-then-merging that is bound to happen with an open-source project like this.
 
@@ -195,18 +198,30 @@ public class Version implements Comparable<Version> {
     }
 
     /**
-     * Compares this Version to another to see which is newer.
-     * NOTE: not fully implemented; currently uses a naive implementation.
-     * @param o the Version to be compared with this.
-     * @return A negative number if the other version is newer,
-     * a positive number if this version is newer,
-     * or 0 if the two versions are the same or cannot be compared (e.g. if they are on parallel branches).
+     * Returns true if the given Version is strictly newer than this Version, false otherwise.
+     * Incomparable Versions (those on parallel branches) will return false in future versions of this method,
+     * but currently will return based on their ids.
      */
-    @Override
-    public int compareTo(Version o) {
-        if(o == null)
-            return 0;
-        //TODO: add logic for branches instead of assuming the id is sufficient information.
-        return this.id - o.id;
+    public boolean isOlderThan(Version other) {
+        return other.id > this.id;
     }
+
+    /**
+     * Returns true if the given Version is strictly older than this Version, false otherwise.
+     * Incomparable Versions (those on parallel branches) will return false in future versions of this method,
+     * but currently will return based on their ids.
+     */
+    public boolean isNewerThan(Version other) {
+        return other.id < this.id;
+    }
+
+    /**
+     * NOT YET IMPLEMENTED
+     * Returns true if the given version is incomparable to this version - that is, if they are on parallel branches.
+     */
+    public boolean isParallelTo(Version other) {
+        return false;
+    }
+
+
 }

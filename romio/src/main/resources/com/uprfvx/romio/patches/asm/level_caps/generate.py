@@ -23,7 +23,7 @@ def generate(game, revision):
                 0x5015bfec if revision else 0xce873]
         flag = 0x69340 + shift + (4 if game == "AXPE" else 0)
         box, mon = 0x3cbfc, 0x3cb60
-        index, party, text = 0x2016018, 0x2024360, 0x30041c0
+        index, party, text = 0x2016018, 0x3004360, 0x30041c0
     elif game == "BPEE":
         first, elite4, clear = 0x867, 0x4fe, 0x864
         table, exp, stats = 0x310030, 0x31f72c, 0x3203cc

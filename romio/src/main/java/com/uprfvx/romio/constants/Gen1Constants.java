@@ -423,6 +423,10 @@ public class Gen1Constants {
 
     public static final HashMap<String, Type> gymAndEliteThemes = setupGymAndEliteThemes();
 
+    /** The trainers that set the Level Caps, in the order of the cap table in the game's code. */
+    public static final List<String> levelCapTrainerTags = List.of("GYM1-LEADER", "GYM2-LEADER", "GYM3-LEADER",
+            "GYM4-LEADER", "GYM5-LEADER", "GYM6-LEADER", "GYM7-LEADER", "GYM8-LEADER", "ELITE4", "RIVAL8");
+
     private static HashMap<String, Type> setupGymAndEliteThemes() {
         HashMap<String, Type> themeMap = new HashMap<>();
         themeMap.put("ELITE1", Type.ICE); //Lorelei

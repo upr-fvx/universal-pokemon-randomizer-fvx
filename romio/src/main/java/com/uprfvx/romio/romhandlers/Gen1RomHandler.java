@@ -2158,6 +2158,9 @@ public class Gen1RomHandler extends AbstractGBCRomHandler {
         if (romEntry.getIntValue("HMMovesForgettableFunctionOffset") != 0) {
             available |= MiscTweak.FORGETTABLE_HMS.getValue();
         }
+        if (isLevelCapsAvailable()) {
+            available |= MiscTweak.LEVEL_CAPS.getValue();
+        }
         return available;
     }
 
@@ -2179,11 +2182,18 @@ public class Gen1RomHandler extends AbstractGBCRomHandler {
             applyReusableTMsPatch();
         } else if (tweak == MiscTweak.FORGETTABLE_HMS) {
             applyForgettableHMsPatch();
+        } else if (tweak == MiscTweak.LEVEL_CAPS) {
+            applyLevelCapsPatch();
         }
     }
 
+    @Override
+    protected List<String> getLevelCapTrainerTags() {
+        return Gen1Constants.levelCapTrainerTags;
+    }
+
     private void applyBWEXPPatch() {
-        genericIPSPatch("BWXPTweak");
+        bwExpPatched = genericIPSPatch("BWXPTweak");
     }
 
     private void applyXAccNerfPatch() {

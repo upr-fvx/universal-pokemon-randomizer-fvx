@@ -40,7 +40,7 @@ Download the Randomizer below by clicking on `UPR_FVX-[VERSION]-[OS].zip`. If yo
 - (Gen 3) [The description of a changed feature here.]
 
 ### Misc. Tweaks
-- (Gen 3, English) Added Level Caps for battle EXP, Rare Candies and Day Care. Caps follow the highest level on the next Gym Leader’s randomized team in badge order, then the last Elite Four member’s team until the Hall of Fame.
+- (Gen 1-3, English) Added Level Caps for battle EXP, Rare Candies and Day Care. Caps follow the highest level on the next Gym Leader’s randomized team in badge order, then the last Elite Four member’s team, and then the Champion’s until the Hall of Fame. In Gen 2, the caps then continue with the Kanto Gym Leaders, and last until Red is beaten.
 
 <!-- Features that don't fit in any of the GUI tabs go in "Misc.". Not to be confused with "Misc. Tweaks". -->
 ### Misc.

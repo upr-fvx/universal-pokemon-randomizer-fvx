@@ -2,15 +2,15 @@
 .cpu arm7tdmi
 .thumb
 .text
-@ Return the next unbeaten gym's cap, then the last Elite Four member's ace.
+@ Return the next unbeaten gym's cap, then the last Elite Four member's, then the Champion's.
 cap:
- push {r4,r5,lr}
+ push {r4-r7,lr}
  ldr r0, =CLEAR
  bl flag
  cmp r0, #0
  beq badges
  movs r0, #100
- pop {r4,r5,pc}
+ pop {r4-r7,pc}
 badges:
  movs r4, #0
  ldr r5, =FIRST
@@ -22,11 +22,24 @@ next:
  adds r4,#1
  cmp r4,#8
  blo next
+ @ All badges. The Elite Four flag is cleared whenever the player has to start over.
+ ldr r0,=ELITE4
+ bl flag
+ cmp r0,#0
+ beq found
+ movs r4,#9
+ movs r6,#CHAMPIONS @ FireRed and LeafGreen have one rival for each starter
+ b teams
 found:
+ movs r6,#1
+teams:
  @ Read the first battle's trainer record. FVX can relocate the party.
- adr r0,trainers
+ adr r5,trainers
  lsls r4,r4,#2
- ldr r1,[r0,r4]
+ adds r5,r5,r4
+ movs r0,#0
+team:
+ ldmia r5!,{r1}
  ldr r2,[r1,#32]
  movs r3,#255
  ands r2,r3
@@ -40,7 +53,6 @@ found:
  adds r3,#1
  lsls r3,r3,#3  @ custom moves use 16 bytes per member, otherwise 8
  ldr r1,[r1,#36]
- movs r0,#0
 member:
  ldrh r4,[r1,#2]
  cmp r4,#100
@@ -52,12 +64,14 @@ skip:
  adds r1,r1,r3
  subs r2,#1
  bne member
+ subs r6,#1
+ bne team
  cmp r0,#0
  bne done
 invalid:
  movs r0,#100
 done:
- pop {r4,r5,pc}
+ pop {r4-r7,pc}
 
 @ r0 = BoxPokemon (also starts Pokemon), r1 = prospective gain.
 @ Use the live species growth rate, including randomized curves.

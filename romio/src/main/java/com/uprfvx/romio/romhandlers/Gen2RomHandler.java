@@ -2269,6 +2269,9 @@ public class Gen2RomHandler extends AbstractGBCRomHandler {
             available |= MiscTweak.FORGETTABLE_HMS.getValue();
         }
         available |= MiscTweak.FAST_EGG_HATCHING.getValue();
+        if (isLevelCapsAvailable()) {
+            available |= MiscTweak.LEVEL_CAPS.getValue();
+        }
         return available;
     }
 
@@ -2288,7 +2291,14 @@ public class Gen2RomHandler extends AbstractGBCRomHandler {
             applyForgettableHMsPatch();
         } else if (tweak == MiscTweak.FAST_EGG_HATCHING) {
             getSpeciesSet().forEach(pk -> pk.getBreedingInfo().setEggCycles(1));
+        } else if (tweak == MiscTweak.LEVEL_CAPS) {
+            applyLevelCapsPatch();
         }
+    }
+
+    @Override
+    protected List<String> getLevelCapTrainerTags() {
+        return Gen2Constants.levelCapTrainerTags;
     }
 
     private void applyBWEXPPatch() {
@@ -2298,6 +2308,7 @@ public class Gen2RomHandler extends AbstractGBCRomHandler {
         String patchName = romEntry.getTweakFile("BWXPTweak");
         try {
             RomFunctions.applyPatch(rom, patchName);
+            bwExpPatched = true;
         } catch (IOException e) {
             throw new RomIOException(e);
         }

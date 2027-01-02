@@ -53,6 +53,9 @@ public abstract class AbstractGBCRomHandler extends AbstractGBRomHandler {
 
     private BankDividedFreedSpace freedSpace;
 
+    protected boolean bwExpPatched;
+    private GBCLevelCaps appliedLevelCaps;
+
     @Override
     protected void midLoadingSetUp() {
         super.midLoadingSetUp();
@@ -61,6 +64,17 @@ public abstract class AbstractGBCRomHandler extends AbstractGBRomHandler {
         freeUnusedSpaceAtEndOfBanks();
         freeUnusedBanks();
         freeUnusedChunks();
+        bwExpPatched = false;
+        appliedLevelCaps = null;
+    }
+
+    @Override
+    protected void prepareSaveRom() {
+        super.prepareSaveRom();
+        if (appliedLevelCaps != null) {
+            // Not written until now, so that the caps follow the final teams.
+            appliedLevelCaps.writeCaps(rom, trainers, getLevelCapTrainerTags());
+        }
     }
 
     /**
@@ -430,6 +444,37 @@ public abstract class AbstractGBCRomHandler extends AbstractGBRomHandler {
 
             return newOffset;
         }
+    }
+
+    private GBCLevelCaps loadLevelCaps() {
+        return GBCLevelCaps.load(getRomEntry().getTweakFile("LevelCapsTweak"), bwExpPatched);
+    }
+
+    /**
+     * The tags of the trainers that set the Level Caps, in order.
+     */
+    protected abstract List<String> getLevelCapTrainerTags();
+
+    protected boolean isLevelCapsAvailable() {
+        GBCLevelCaps levelCaps = loadLevelCaps();
+        return levelCaps != null && levelCaps.matches(rom);
+    }
+
+    protected void applyLevelCapsPatch() {
+        GBCLevelCaps levelCaps = loadLevelCaps();
+        if (levelCaps == null) {
+            throw new RomIOException("Level Caps is unavailable for this ROM.");
+        }
+        levelCaps.apply(rom, this::findLevelCapsSpace);
+        appliedLevelCaps = levelCaps;
+    }
+
+    private int findLevelCapsSpace(int length, int bank) {
+        if (!getRomEntry().getBankEndFreeSpaceMargins().containsKey(bank)) {
+            // Most of the banks used here hold no other data that FVX can move, so they have not been freed yet.
+            freeUnusedSpaceAtEndOfBank(bank, 0x10);
+        }
+        return findAndUnfreeSpaceInBank(length, bank);
     }
 
     private int findAndUnfreeSpaceInBank(int length, int bank) {

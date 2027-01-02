@@ -127,6 +127,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
     private List<Integer> itemOffs;
     private String[][] mapNames;
     private boolean isRomHack;
+    private Gen3LevelCaps levelCaps;
     private int[] internalToPokedex, pokedexToInternal;
     private int pokedexCount;
     private String[] pokeNames;
@@ -176,6 +177,7 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         mapLoadingDone = true;
 
         freeAllUnusedSpace();
+        levelCaps = Gen3LevelCaps.load(romEntry.getRomCode(), romEntry.getVersion());
     }
 
     @Override
@@ -3873,6 +3875,9 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
         }
         available |= MiscTweak.FAST_EGG_HATCHING.getValue();
         available |= MiscTweak.NO_EV_YIELDS.getValue();
+        if (!isRomHack && levelCaps != null && levelCaps.matches(rom)) {
+            available |= MiscTweak.LEVEL_CAPS.getValue();
+        }
         return available;
     }
 
@@ -3901,6 +3906,11 @@ public class Gen3RomHandler extends AbstractGBRomHandler {
             applyForgettableHMsPatch();
         } else if (tweak == MiscTweak.FAST_EGG_HATCHING) {
             getSpeciesSet().forEach(pk -> pk.getBreedingInfo().setEggCycles(0));
+        } else if (tweak == MiscTweak.LEVEL_CAPS) {
+            if (levelCaps == null || isRomHack) {
+                throw new RomIOException("Level Caps is unavailable for this ROM.");
+            }
+            levelCaps.apply(rom, this::findAndUnfreeSpace);
         } else if (tweak == MiscTweak.NO_EV_YIELDS) {
             EVYield allZero = new EVYield(0, 0, 0, 0, 0, 0);
             getSpeciesSet().forEach(pk -> pk.setEVYield(new EVYield(allZero)));
